@@ -208,3 +208,12 @@ STFT / ORT / iSTFT / total의 평균·p95·p99:
 원본 결과 파일:
 판정 / 아직 검증하지 못한 범위:
 ```
+
+
+## 2026-12-30: Gate lisensi Pro Lifetime RrProEQ
+
+Perubahan: RrTube & Transpose mengecek status Pro Lifetime melalui provider read-only RrProEQ. Tanpa lisensi aktif atau provider yang kompatibel, layar pemutar tidak dibuka; pengguna mendapat tombol untuk membuka RrProEQ dan mencoba pemeriksaan lagi. Status diperiksa ulang saat Activity kembali ke foreground. RrProEQ provider hanya menjawab permintaan dari UID yang memuat paket `com.example.transpose`.
+
+- CI build untuk source branch belum dijalankan saat catatan ini ditambahkan.
+- Pemeriksaan antar-aplikasi pada perangkat Android belum dilakukan. Butuh build uji RrProEQ yang memiliki provider ini dan build uji RrTube terbaru pada perangkat yang sama.
+- APK produksi dan rilis publik tidak diterbitkan.
