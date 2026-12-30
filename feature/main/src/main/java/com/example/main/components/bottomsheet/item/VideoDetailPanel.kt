@@ -9,6 +9,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import com.example.util.constants.AppColors
 import com.example.domain.model.library.MyPlaylist
 import com.example.domain.model.playable.PlayableItem
 import com.example.domain.model.youtube.video.Video
@@ -42,7 +43,7 @@ fun VideoDetailPanel(
     val isLocalFile = currentItem is PlayableItem.Local
 
     LazyColumn(
-        modifier = modifier.background(Color(0xFFF6F7FA)),
+        modifier = modifier.background(AppColors.StatusBarBackground),
         state = listState
     ) {
         item(key = "video_info", contentType = "video_info") {

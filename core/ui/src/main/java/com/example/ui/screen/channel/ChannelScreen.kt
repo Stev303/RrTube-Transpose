@@ -32,6 +32,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import com.example.util.constants.AppColors
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.text.font.FontWeight
@@ -153,7 +154,7 @@ fun ChannelScreen(
                         modifier = Modifier
                             .fillMaxWidth()
                             .zIndex(1f)
-                            .background(Color.White)
+                            .background(AppColors.BlackBackground)
                     ) {
                         ScrollableTabRow(
                             selectedTabIndex = selectedTabIndex,

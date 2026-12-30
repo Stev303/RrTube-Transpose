@@ -27,6 +27,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import com.example.util.constants.AppColors
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
@@ -90,7 +91,7 @@ fun PlaylistModalBottomSheet(
             }
         },
         sheetState = sheetState,
-        containerColor = Color.White,
+        containerColor = AppColors.StatusBarBackground,
         dragHandle = null
     ) {
         Column(
@@ -160,7 +161,7 @@ fun PlaylistModalBottomSheet(
                             ),
                             contentDescription = "Repeat",
                             modifier = Modifier.size(36.dp),
-                            tint = if (repeatMode == RepeatMode.OFF) Color.Gray else Color(0xFF3F51B5)
+                            tint = if (repeatMode == RepeatMode.OFF) AppColors.DescriptionColor else AppColors.BlueBackground
                         )
                     }
                     IconButton(
@@ -173,7 +174,7 @@ fun PlaylistModalBottomSheet(
                             ),
                             contentDescription = "Shuffle",
                             modifier = Modifier.size(36.dp),
-                            tint = if (shuffleMode) Color(0xFF3F51B5) else Color.Gray
+                            tint = if (shuffleMode) AppColors.BlueBackground else AppColors.DescriptionColor
                         )
                     }
                     Text(

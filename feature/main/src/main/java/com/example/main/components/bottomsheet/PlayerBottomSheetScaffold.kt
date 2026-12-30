@@ -25,6 +25,7 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.graphics.RectangleShape
+import com.example.util.constants.AppColors
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -137,7 +138,7 @@ fun PlayerBottomSheetScaffold(
     }
 
     BottomSheetScaffold(
-        sheetContainerColor = if (isFullscreen) Color.Black else Color.White,
+        sheetContainerColor = if (isFullscreen) Color.Black else AppColors.StatusBarBackground,
         sheetMaxWidth = if (isFullscreen) Dp.Unspecified else BottomSheetDefaults.SheetMaxWidth,
         scaffoldState = scaffoldState,
         modifier = Modifier

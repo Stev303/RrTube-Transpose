@@ -281,7 +281,7 @@ private fun CompactControlButton(
         modifier = modifier
             .height(42.dp)
             .clip(RoundedCornerShape(8.dp))
-            .background(Color(0xFFF2F5FA))
+            .background(AppColors.StatusBarBackground)
             .clickable(onClick = onClick),
         contentAlignment = Alignment.Center
     ) {

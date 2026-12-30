@@ -68,7 +68,8 @@ fun BottomNavigationBar(
                     IntOffset(0, totalOffset.roundToPx())
                 }
             },
-        backgroundColor = AppColors.BlueBackground
+        backgroundColor = AppColors.StatusBarBackground,
+        contentColor = AppColors.WhiteLetter
 
     ) {
         mainTabs.forEach { tab ->
@@ -90,13 +91,13 @@ fun BottomNavigationBar(
                             id = if (isSelected) tab.filledIcon else tab.outlinedIcon
                         ),
                         contentDescription = tab.label,
-                        tint = Color.White
+                        tint = if (isSelected) AppColors.BlueBackground else AppColors.DescriptionColor
                     )
                 },
                 label = {
                     Text(
                         text = tab.label,
-                        color = Color.White,
+                        color = if (isSelected) AppColors.BlueBackground else AppColors.DescriptionColor,
                         fontSize = 12.sp,
                         fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal
                     )

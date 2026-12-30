@@ -121,7 +121,7 @@ fun LocalSearchAppBar(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .background(Color.White)
+            .background(AppColors.StatusBarBackground)
     ) {
         Row(
             modifier = Modifier
@@ -134,7 +134,7 @@ fun LocalSearchAppBar(
                 Icon(
                     imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                     contentDescription = "Back",
-                    tint = Color.DarkGray
+                    tint = AppColors.WhiteLetter
                 )
             }
 
@@ -143,7 +143,7 @@ fun LocalSearchAppBar(
                     .weight(1f)
                     .height(40.dp)
                     .background(
-                        color = Color(0xFFF5F5F5),
+                        color = AppColors.CharcoalGray,
                         shape = RoundedCornerShape(20.dp)
                     )
                     .padding(horizontal = 16.dp),
@@ -297,9 +297,9 @@ fun DefaultAppBar(
 
     TopAppBar(
         colors = TopAppBarDefaults.centerAlignedTopAppBarColors(
-            containerColor = AppColors.BlueBackground,
-            scrolledContainerColor = AppColors.BlueBackground,
-            titleContentColor = Color.White
+            containerColor = AppColors.StatusBarBackground,
+            scrolledContainerColor = AppColors.StatusBarBackground,
+            titleContentColor = AppColors.WhiteLetter
         ),
         title = {
             Text(
@@ -328,7 +328,7 @@ fun DefaultAppBar(
                     Icon(
                         painter = painterResource(id = R.drawable.ic_search_list),
                         contentDescription = "Local Search",
-                        tint = Color.White
+                        tint = AppColors.WhiteLetter
                     )
                 }
             }
@@ -336,14 +336,14 @@ fun DefaultAppBar(
                 Icon(
                     imageVector = Icons.Outlined.Search,
                     contentDescription = "Search",
-                    tint = Color.White
+                    tint = AppColors.WhiteLetter
                 )
             }
             IconButton(onClick = { onSettingClicked() }) {
                 Icon(
                     imageVector = Icons.Outlined.Settings,
                     contentDescription = "Setting",
-                    tint = Color.White
+                    tint = AppColors.WhiteLetter
                 )
             }
         },

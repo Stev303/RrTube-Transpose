@@ -242,7 +242,7 @@ fun PlayerBottomSheet(
                             scaleY = calculateScaleFactorY(progress, playerHeight)
                             transformOrigin = TransformOrigin(0.5f, 0f)
                         }
-                        .background(AppColors.BlueBackground)
+                        .background(AppColors.StatusBarBackground)
                         .clickable {
                             coroutineScope.launch {
                                 bottomSheetState.expand()
@@ -1070,7 +1070,7 @@ private fun AudioPlayerSurface(
 ) {
     Box(
         modifier = modifier
-            .background(AppColors.BlueBackground)
+            .background(AppColors.StatusBarBackground)
             .padding(horizontal = 28.dp)
     ) {
         Column(
@@ -1090,7 +1090,7 @@ private fun AudioPlayerSurface(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(top = 18.dp),
-                color = MaterialTheme.colorScheme.onPrimary,
+                color = MaterialTheme.colorScheme.onSurface,
                 fontSize = 18.sp,
                 fontWeight = FontWeight.Bold,
                 maxLines = 2,
@@ -1104,7 +1104,7 @@ private fun AudioPlayerSurface(
                 Text(
                     text = subtitle,
                     modifier = Modifier.padding(top = 6.dp),
-                    color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.76f),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                     fontSize = 14.sp,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,

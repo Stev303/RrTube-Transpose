@@ -20,6 +20,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import com.example.util.constants.AppColors
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
@@ -52,7 +53,7 @@ fun PitchControlItem(
                 .height(48.dp)
                 .border(1.dp, Color.Gray, RoundedCornerShape(18.dp))
                 .clip(RoundedCornerShape(18.dp))
-                .background(Color.White),
+                .background(AppColors.CharcoalGray),
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
 

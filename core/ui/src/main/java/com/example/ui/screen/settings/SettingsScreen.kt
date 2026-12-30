@@ -46,7 +46,7 @@ import com.example.domain.model.preferences.VideoQuality
 import com.example.transpose.core.ui.R
 import com.example.ui.util.getDisplayString
 import com.example.ui.util.getDisplayStringResId
-import com.example.util.ToastUtil
+import com.example.util.constants.AppColors
 
 @Composable
 fun SettingsScreen(
@@ -76,20 +76,7 @@ fun SettingsScreen(
 
             HorizontalDivider(
                 thickness = 8.dp,
-                color = Color(0xFFF5F5F5)
-            )
-
-            SettingsSection(title = stringResource(R.string.settings_app)) {
-                SettingsItem(
-                    title = stringResource(R.string.settings_app_design),
-                    subtitle = stringResource(R.string.settings_light_dark_mode),
-                    onClick = { ToastUtil.showNotImplemented(context) }
-                )
-            }
-
-            HorizontalDivider(
-                thickness = 8.dp,
-                color = Color(0xFFF5F5F5)
+                color = AppColors.StatusBarBackground
             )
 
             SettingsSection(title = stringResource(R.string.settings_info)) {
@@ -101,7 +88,7 @@ fun SettingsScreen(
                 HorizontalDivider(
                     modifier = Modifier.padding(horizontal = 16.dp),
                     thickness = 1.dp,
-                    color = Color(0xFFE0E0E0)
+                    color = AppColors.DrawerLine
                 )
 
                 SettingsItem(
@@ -139,7 +126,7 @@ fun SettingsSection(
             text = title,
             fontSize = 14.sp,
             fontWeight = FontWeight.Bold,
-            color = Color(0xFF666666),
+            color = AppColors.WhiteLetter,
             modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
         )
         content()
@@ -174,7 +161,7 @@ fun SettingsItem(
                 Text(
                     text = subtitle,
                     fontSize = 14.sp,
-                    color = Color(0xFF999999)
+                    color = AppColors.DescriptionColor
                 )
             }
         }
@@ -182,7 +169,7 @@ fun SettingsItem(
         Icon(
             imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
             contentDescription = null,
-            tint = Color(0xFFCCCCCC)
+            tint = AppColors.DescriptionColor
         )
     }
 }

@@ -303,7 +303,7 @@ fun MainScreen(
                 )
                 systemUiController.setNavigationBarColor(
                     color = blendColors(
-                        AppColors.BlueBackground,
+                        AppColors.StatusBarBackground,
                         AppColors.CharcoalGray,
                         ratio
                     )
@@ -336,7 +336,7 @@ fun MainScreen(
     }
 
     Scaffold(
-        containerColor = Color.White,
+        containerColor = AppColors.StatusBarBackground,
         modifier = Modifier
             .onGloballyPositioned { coordinates ->
                 parentScaffoldHeightPx = coordinates.size.height.toFloat()
@@ -414,7 +414,7 @@ fun MainScreen(
                 androidx.compose.foundation.layout.Box(
                     modifier = Modifier
                         .fillMaxSize()
-                        .background(Color.Black)
+                        .background(AppColors.BlackBackground)
                 )
             } else {
                 when (selectedTab) {
@@ -423,7 +423,7 @@ fun MainScreen(
                             navController = homeNavController,
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .background(Color.White)
+                                .background(AppColors.BlackBackground)
                                 .nestedScroll(nestedScrollConnection)
                                 .dynamicBottomPadding(
                                     bottomNavHeightPx = bottomNavHeightPx,
@@ -440,7 +440,7 @@ fun MainScreen(
                             navController = libraryNavController,
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .background(Color.White)
+                                .background(AppColors.BlackBackground)
                                 .nestedScroll(nestedScrollConnection)
                                 .dynamicBottomPadding(
                                     bottomNavHeightPx = bottomNavHeightPx,
@@ -461,7 +461,7 @@ fun MainScreen(
                             navController = convertNavController,
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .background(Color.White)
+                                .background(AppColors.BlackBackground)
                                 .nestedScroll(nestedScrollConnection)
                                 .dynamicBottomPadding(
                                     bottomNavHeightPx = bottomNavHeightPx,

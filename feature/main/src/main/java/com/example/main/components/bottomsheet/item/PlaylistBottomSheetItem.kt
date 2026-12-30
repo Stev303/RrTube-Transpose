@@ -16,6 +16,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import com.example.util.constants.AppColors
 import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
@@ -58,7 +59,7 @@ fun PlaylistBottomSheetItem(
             .fillMaxWidth()
             .height(100.dp)
             .clickable { onClick() }
-            .background(if (isCurrentlyPlaying) Color(0xFFE1E9F5) else Color.Transparent)
+            .background(if (isCurrentlyPlaying) AppColors.PlaylistItemSelected else Color.Transparent)
             .padding(vertical = 10.dp, horizontal = 10.dp)
     ) {
         ThumbnailImage(

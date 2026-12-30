@@ -8,63 +8,60 @@ import androidx.compose.ui.graphics.Color
 import com.example.util.constants.AppColors
 
 private val DarkColorScheme = darkColorScheme(
-    primary = AppColors.BlueBackground,
-    onPrimary = AppColors.WhiteLetter,
-    primaryContainer = AppColors.StatusBarBackground,
-    onPrimaryContainer = AppColors.WhiteLetter,
+    primary = Color(0xFF00D2FF),
+    onPrimary = Color(0xFF071018),
+    primaryContainer = Color(0xFF12303A),
+    onPrimaryContainer = Color(0xFFA5F0FF),
 
-    secondary = AppColors.StatusBarBackground,
-    onSecondary = AppColors.WhiteLetter,
-    secondaryContainer = AppColors.CharcoalGray,
-    onSecondaryContainer = AppColors.WhiteLetter,
+    secondary = Color(0xFFFF9F2E),
+    onSecondary = Color(0xFF201307),
+    secondaryContainer = Color(0xFF3A2614),
+    onSecondaryContainer = Color(0xFFFFD7A8),
 
-    tertiary = AppColors.BlueBackground,
-    onTertiary = AppColors.WhiteLetter,
+    tertiary = Color(0xFF2EE59D),
+    onTertiary = Color(0xFF041C14),
+    tertiaryContainer = Color(0xFF12382A),
+    onTertiaryContainer = Color(0xFFA8F5D3),
 
     background = AppColors.BlackBackground,
     onBackground = AppColors.WhiteLetter,
 
-    surface = Color(0xFF1E1E1E),
+    surface = Color(0xFF141921),
     onSurface = AppColors.WhiteLetter,
 
-    surfaceVariant = AppColors.CharcoalGray,
-    onSurfaceVariant = AppColors.DrawerLine,
+    surfaceVariant = Color(0xFF1C232E),
+    onSurfaceVariant = Color(0xFF9FB0C4),
 
-    surfaceContainerLowest = Color(0xFF0F1729),
-    surfaceContainerLow = Color(0xFF141B30),
-    surfaceContainer = Color(0xFF182039),
-    surfaceContainerHigh = Color(0xFF1A2238),
-    surfaceContainerHighest = Color(0xFF222B45),
+    surfaceContainerLowest = Color(0xFF070A0D),
+    surfaceContainerLow = Color(0xFF0B0E12),
+    surfaceContainer = Color(0xFF141921),
+    surfaceContainerHigh = Color(0xFF1C232E),
+    surfaceContainerHighest = Color(0xFF283241),
 
-    outline = AppColors.DrawerLine,
-    outlineVariant = AppColors.CharcoalGray,
+    outline = Color(0xFF283241),
+    outlineVariant = Color(0xFF1F2733),
 
     error = Color(0xFFFF6B6B),
     onError = AppColors.WhiteLetter,
 )
 
 private val LightColorScheme = lightColorScheme(
-    primary = AppColors.BlueBackground,
-    onPrimary = AppColors.WhiteLetter,
-    primaryContainer = AppColors.BlueBackgroundAlpha30,
-    onPrimaryContainer = AppColors.StatusBarBackground,
-
-    secondary = AppColors.StatusBarBackground,
-    onSecondary = AppColors.WhiteLetter,
-    secondaryContainer = AppColors.LightGray,
-    onSecondaryContainer = AppColors.BlackBackground,
-
-    tertiary = AppColors.DarkBlue,
-    onTertiary = AppColors.WhiteLetter,
-
-    background = AppColors.WhiteLetter,
-    onBackground = AppColors.BlackBackground,
-
-    surface = AppColors.WhiteLetter,
-    onSurface = AppColors.BlackBackground,
-
-    surfaceVariant = AppColors.OutsideBackground,
-    onSurfaceVariant = AppColors.DescriptionColor,
+    primary = Color(0xFF0369A1),
+    onPrimary = Color.White,
+    primaryContainer = Color(0xFFC8F4FF),
+    onPrimaryContainer = Color(0xFF083344),
+    secondary = Color(0xFFC2410C),
+    onSecondary = Color.White,
+    secondaryContainer = Color(0xFFFFE4C7),
+    onSecondaryContainer = Color(0xFF431407),
+    tertiary = Color(0xFF047857),
+    onTertiary = Color.White,
+    background = Color(0xFFF1F5F9),
+    onBackground = Color(0xFF0F172A),
+    surface = Color.White,
+    onSurface = Color(0xFF0F172A),
+    surfaceVariant = Color(0xFFE6EDF5),
+    onSurfaceVariant = Color(0xFF334155),
 
     surfaceContainerLowest = Color(0xFFFFFFFF),
     surfaceContainerLow = Color(0xFFF5F8FC),
@@ -72,8 +69,8 @@ private val LightColorScheme = lightColorScheme(
     surfaceContainerHigh = Color(0xFFE8EEF7),
     surfaceContainerHighest = Color(0xFFE0E8F4),
 
-    outline = AppColors.DrawerLine,
-    outlineVariant = AppColors.LightGray,
+    outline = Color(0xFFCBD5E1),
+    outlineVariant = Color(0xFFE2E8F0),
 
     error = Color(0xFFBA1A1A),
     onError = AppColors.WhiteLetter,
@@ -81,7 +78,7 @@ private val LightColorScheme = lightColorScheme(
 
 @Composable
 fun TransposeTheme(
-    darkTheme: Boolean = false,
+    darkTheme: Boolean = true,
     content: @Composable () -> Unit
 ) {
     val colorScheme = if (darkTheme) DarkColorScheme else LightColorScheme
