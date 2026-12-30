@@ -4,15 +4,13 @@ package com.example.data.firebase.repository
 import android.content.Context
 import com.example.domain.repository.UpdateInfo
 import com.example.domain.repository.UpdateRepository
-import com.example.transpose.core.data.BuildConfig
 import com.example.util.Logger
-import com.google.firebase.ktx.Firebase
-import com.google.firebase.remoteconfig.ktx.remoteConfig
-import com.google.firebase.remoteconfig.ktx.remoteConfigSettings
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.tasks.await
 import kotlinx.coroutines.withContext
+import org.json.JSONObject
+import java.net.HttpURLConnection
+import java.net.URL
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -21,56 +19,41 @@ class UpdateRepositoryImpl @Inject constructor(
     @ApplicationContext private val context: Context
 ) : UpdateRepository {
 
-    private val remoteConfig by lazy {
-        Firebase.remoteConfig.apply {
-        val configSettings = remoteConfigSettings {
-            minimumFetchIntervalInSeconds = if (BuildConfig.DEBUG) 0 else 3600
-        }
-        setConfigSettingsAsync(configSettings)
-
-        setDefaultsAsync(
-            mapOf(
-                "latest_version" to getCurrentVersion(),
-                "update_url" to "https://github.com/joh9911/Transpose/releases/latest",
-                "release_notes_en" to "",
-                "release_notes_ko" to ""
-            )
-        )
-        }
-    }
-
     override suspend fun checkForUpdate(): UpdateInfo? = withContext(Dispatchers.IO) {
+        var connection: HttpURLConnection? = null
         try {
-            remoteConfig.fetchAndActivate().await()
-
-            // 값 확인
-            val latestVersion = remoteConfig.getString("latest_version").ifEmpty {
-                getCurrentVersion()
+            connection = URL(LATEST_RELEASE_API).openConnection() as HttpURLConnection
+            connection.requestMethod = "GET"
+            connection.connectTimeout = 10_000
+            connection.readTimeout = 10_000
+            connection.setRequestProperty("Accept", "application/vnd.github+json")
+            connection.setRequestProperty("User-Agent", "RrTube-Transpose-Android")
+            if (connection.responseCode != HttpURLConnection.HTTP_OK) {
+                throw IllegalStateException("GitHub returned HTTP ${connection.responseCode}")
             }
 
-            Logger.d("Latest version = $latestVersion")
-
-            // 5. 모든 파라미터 확인
-            remoteConfig.all.forEach { (key, value) ->
-                Logger.d("UpdateRepository: $key = ${value.asString()} (source: ${value.source})")
-            }
+            val release = connection.inputStream.bufferedReader().use { JSONObject(it.readText()) }
+            val latestVersion = release.optString("tag_name")
+                .removePrefix("v")
+                .removePrefix("V")
+            if (latestVersion.isBlank()) return@withContext null
 
             val currentVersion = getCurrentVersion()
-            val updateUrl = remoteConfig.getString("update_url")
-            val releaseNotesEn = remoteConfig.getString("release_notes_en")
-            val releaseNotesKo = remoteConfig.getString("release_notes_ko")
+            val releaseUrl = release.optString("html_url", LATEST_RELEASE_PAGE)
+                .ifBlank { LATEST_RELEASE_PAGE }
 
             UpdateInfo(
                 currentVersion = currentVersion,
                 latestVersion = latestVersion,
                 isUpdateAvailable = isVersionLower(currentVersion, latestVersion),
-                updateUrl = updateUrl,
-                releaseNotesEn = releaseNotesEn,
-                releaseNotesKo = releaseNotesKo
+                updateUrl = releaseUrl,
+                releaseNotesEn = release.optString("body")
             )
         } catch (e: Exception) {
             Logger.e("UpdateRepository: Error", e)
             null
+        } finally {
+            connection?.disconnect()
         }
     }
 
@@ -86,8 +69,10 @@ class UpdateRepositoryImpl @Inject constructor(
 
     private fun isVersionLower(current: String, latest: String): Boolean {
         try {
-            val currentParts = current.split(".").map { it.toIntOrNull() ?: 0 }
-            val latestParts = latest.split(".").map { it.toIntOrNull() ?: 0 }
+            val currentParts = current.removePrefix("v").removePrefix("V")
+                .split(".").map { it.toIntOrNull() ?: 0 }
+            val latestParts = latest.removePrefix("v").removePrefix("V")
+                .split(".").map { it.toIntOrNull() ?: 0 }
 
             for (i in 0 until maxOf(currentParts.size, latestParts.size)) {
                 val currentPart = currentParts.getOrNull(i) ?: 0
@@ -103,6 +88,11 @@ class UpdateRepositoryImpl @Inject constructor(
         return false
     }
 }
+
+private const val LATEST_RELEASE_API =
+    "https://api.github.com/repos/Stev303/RrTube-Transpose/releases/latest"
+private const val LATEST_RELEASE_PAGE =
+    "https://github.com/Stev303/RrTube-Transpose/releases/latest"
 
 
 

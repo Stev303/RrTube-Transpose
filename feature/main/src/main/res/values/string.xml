@@ -66,8 +66,7 @@
     <string name="update_dialog_whats_new">What\'s New</string>
     <string name="update_check_failed">Unable to check for updates. Please try again later.</string>
     <string name="update_check_latest">You are using the latest version.</string>
-    <string name="contact_mail_unavailable">No mail app is available on this device.</string>
-    <string name="chrome_extension_unavailable">Unable to open the Chrome Web Store on this device.</string>
+    <string name="contact_whatsapp_unavailable">Unable to open WhatsApp on this device.</string>
 
     <!-- Playback Errors -->
     <string name="playback_no_streams">No playable video and audio streams are available.</string>

@@ -16,7 +16,6 @@ fun ConvertNavHost(
     bottomSheetState: SheetState,
     onUpdateCheckClick: () -> Unit,
     onContactClick: () -> Unit,
-    onChromeExtensionClick: () -> Unit,
     navigateToHomeTab: () -> Unit
 ) {
     val convertNavigationHelper = remember {
@@ -33,7 +32,6 @@ fun ConvertNavHost(
             navigateToHomeTab = navigateToHomeTab,
             onUpdateCheckClick = onUpdateCheckClick,
             onContactClick = onContactClick,
-            onChromeExtensionClick = onChromeExtensionClick
         )
     }
 }

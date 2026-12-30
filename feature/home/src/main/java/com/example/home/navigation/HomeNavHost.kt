@@ -15,7 +15,6 @@ fun HomeNavHost(
     modifier: Modifier,
     onUpdateCheckClick: () -> Unit,
     onContactClick: () -> Unit,
-    onChromeExtensionClick: () -> Unit,
     bottomSheetState: SheetState,
 ) {
 
@@ -33,7 +32,6 @@ fun HomeNavHost(
             homeNavigationHelper = homeNavigationHelper,
             onUpdateCheckClick = onUpdateCheckClick,
             onContactClick = onContactClick,
-            onChromeExtensionClick = onChromeExtensionClick
         )
     }
 }

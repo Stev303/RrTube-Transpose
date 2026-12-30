@@ -90,27 +90,14 @@ fun MainScreen(
     val onUpdateCheckClick = { mainViewModel.checkForUpdateManually() }
     val onContactClick = remember(context) {
         {
-            val intent = Intent(Intent.ACTION_SENDTO).apply {
-                data = "mailto:joh99111@gmail.com".toUri()
-                putExtra(Intent.EXTRA_SUBJECT, "Transpose Feedback")
-            }
-            try {
-                context.startActivity(intent)
-            } catch (e: Exception) {
-                ToastUtil.showShort(context, R.string.contact_mail_unavailable)
-            }
-        }
-    }
-    val onChromeExtensionClick = remember(context) {
-        {
             val intent = Intent(
                 Intent.ACTION_VIEW,
-                TRANSPOSE_LIVE_CHROME_WEB_STORE_URL.toUri()
+                "https://wa.me/6285113151791".toUri()
             )
             try {
                 context.startActivity(intent)
             } catch (e: Exception) {
-                ToastUtil.showShort(context, R.string.chrome_extension_unavailable)
+                ToastUtil.showShort(context, R.string.contact_whatsapp_unavailable)
             }
         }
     }
@@ -444,7 +431,6 @@ fun MainScreen(
                                 ),
                             onUpdateCheckClick = onUpdateCheckClick,
                             onContactClick = onContactClick,
-                            onChromeExtensionClick = onChromeExtensionClick,
                             bottomSheetState = sheetState
                         )
                     }
@@ -464,7 +450,6 @@ fun MainScreen(
                             navigateToHomeTab = { selectedTab = MainTab.Home },
                             onUpdateCheckClick = onUpdateCheckClick,
                             onContactClick = onContactClick,
-                            onChromeExtensionClick = onChromeExtensionClick,
                             localSearchQuery = localSearchQuery,
                             isLocalSearchActive = isLocalSearchActive,
                             onCloseLocalSearch = { mainViewModel.setLocalSearchActive(false) }
@@ -486,7 +471,6 @@ fun MainScreen(
                             navigateToHomeTab = { selectedTab = MainTab.Home },
                             onUpdateCheckClick = onUpdateCheckClick,
                             onContactClick = onContactClick,
-                            onChromeExtensionClick = onChromeExtensionClick,
                         )
                     }
                 }
@@ -610,8 +594,6 @@ private fun channelRouteFor(tab: MainTab, channelId: String) = when (tab) {
 }
 
 private const val SYSTEM_BAR_COLOR_STEPS = 24f
-private const val TRANSPOSE_LIVE_CHROME_WEB_STORE_URL =
-    "https://chromewebstore.google.com/detail/transpose-live-real-time/kieeaonfgnemfoimiiighmmajeihggcj"
 
 private tailrec fun Context.findActivity(): Activity? = when (this) {
     is Activity -> this

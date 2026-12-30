@@ -23,7 +23,6 @@ fun NavGraphBuilder.libraryNavGraph(
     libraryNavigationHelper: LibraryNavigationHelper,
     onUpdateCheckClick: () -> Unit,
     onContactClick: () -> Unit,
-    onChromeExtensionClick: () -> Unit,
     navigateToHomeTab: () -> Unit,
     localSearchQuery: String = "",
     isLocalSearchActive: Boolean = false,
@@ -150,7 +149,6 @@ fun NavGraphBuilder.libraryNavGraph(
         SettingsScreen(
             onUpdateCheckClick = onUpdateCheckClick,
             onContactClick = onContactClick,
-            onChromeExtensionClick = onChromeExtensionClick
         )
     }
 

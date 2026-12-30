@@ -303,7 +303,7 @@ fun DefaultAppBar(
         ),
         title = {
             Text(
-                "Transpose",
+                "RrTube&Transpose",
                 maxLines = 1,
                 fontSize = 20.sp,
                 fontWeight = FontWeight.Bold
