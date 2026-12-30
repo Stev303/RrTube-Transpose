@@ -53,9 +53,12 @@ class MainActivity : ComponentActivity() {
     private fun readRrProEqLifetimeStatus(): Boolean = runCatching {
         val statusUri = Uri.parse("content://com.rr.proeq.lifetime/status")
         val cursor = contentResolver.query(statusUri, arrayOf("is_pro_lifetime"), null, null, null)
-            ?: return false
-        cursor.use {
-            it.moveToFirst() && it.getInt(0) == 1
+        if (cursor == null) {
+            false
+        } else {
+            cursor.use {
+                it.moveToFirst() && it.getInt(0) == 1
+            }
         }
     }.getOrDefault(false)
 
