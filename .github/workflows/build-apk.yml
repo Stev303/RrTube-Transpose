@@ -26,10 +26,13 @@ jobs:
         with:
           packages: platform-tools platforms;android-34 build-tools;34.0.0
 
+      - name: Set up Gradle 8.12.1
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.12.1'
+
       - name: Build debug APK
-        run: |
-          chmod +x gradlew
-          ./gradlew assembleDebug -x processDebugGoogleServices --no-daemon
+        run: gradle assembleDebug -x processDebugGoogleServices --no-daemon
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
@@ -38,7 +41,3 @@ jobs:
           path: app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
           retention-days: 14
-
-
-
-
