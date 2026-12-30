@@ -36,7 +36,7 @@
 
 - [Application.kt](../app/src/main/java/com/example/transpose/Application.kt): Hilt 진입점 및 Coil 메모리/디스크 캐시. 마지막 Activity가 멈추면(구성 변경 제외) 보컬 제거를 해제한다.
 - [MainActivity.kt](../app/src/main/java/com/example/transpose/MainActivity.kt): `TransposeTheme → MainScreen`만 구성하는 얇은 launcher.
-  RrProEQ Pro Lifetime 제공자의 상태를 비동기로 확인한다. 활성 라이선스가 없거나 RrProEQ 앱/제공자를 찾지 못하면 플레이어 대신 라이선스 안내 화면을 표시하고, Activity가 다시 전경으로 오면 상태를 재확인한다.
+  RrProEQ Pro Lifetime 제공자의 상태를 비동기로 확인한다. 활성 라이선스가 없거나 RrProEQ 앱/제공자를 찾지 못하면 플레이어 대신 라이선스 안내 화면을 표시하고, Activity가 다시 전경으로 오면 상태를 재확인한다. PR 테스트 빌드는 `.protest` application ID를 사용해 기존 앱과 나란히 설치할 수 있다.
 - [MainScreen.kt](../feature/main/src/main/java/com/example/main/MainScreen.kt): Home/Library/Convert 각각의 NavController, 상단 검색·권한·업데이트·플레이어 시트·시스템 바·가로 전체화면 상태를 조합한다.
 - [MainViewModel.kt](../feature/main/src/main/java/com/example/main/MainViewModel.kt): 현재 미디어 관찰, 영상 상세 추출, 화질 선택/manifest 생성, 검색 제안, 설정 반영, 효과 명령, 업데이트 확인을 묶는다.
 - [PlayerBottomSheet.kt](../feature/main/src/main/java/com/example/main/components/bottomsheet/PlayerBottomSheet.kt): Media3 `PlayerView`와 Compose 컨트롤, 더블 탭 seek, 재생 진행률, 시트 상세 화면. 현재 1,000줄 이상의 주요 변경 지점이다.
