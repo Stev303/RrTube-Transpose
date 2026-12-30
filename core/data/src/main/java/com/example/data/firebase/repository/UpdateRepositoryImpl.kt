@@ -21,7 +21,8 @@ class UpdateRepositoryImpl @Inject constructor(
     @ApplicationContext private val context: Context
 ) : UpdateRepository {
 
-    private val remoteConfig = Firebase.remoteConfig.apply {
+    private val remoteConfig by lazy {
+        Firebase.remoteConfig.apply {
         val configSettings = remoteConfigSettings {
             minimumFetchIntervalInSeconds = if (BuildConfig.DEBUG) 0 else 3600
         }
@@ -35,6 +36,7 @@ class UpdateRepositoryImpl @Inject constructor(
                 "release_notes_ko" to ""
             )
         )
+        }
     }
 
     override suspend fun checkForUpdate(): UpdateInfo? = withContext(Dispatchers.IO) {
@@ -101,3 +103,6 @@ class UpdateRepositoryImpl @Inject constructor(
         return false
     }
 }
+
+
+
