@@ -37,4 +37,11 @@ jobs:
       - name: Publish GitHub release with APK
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" app/build/outputs/apk/debug/*.apk --title "$GITHUB_REF_NAME" --generate-notes
+        shell: bash
+        run: |
+          APK_PATH="app/build/outputs/apk/debug/app-debug.apk"
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" "$APK_PATH" --clobber
+          else
+            gh release create "$GITHUB_REF_NAME" "$APK_PATH" --title "$GITHUB_REF_NAME" --generate-notes
+          fi
