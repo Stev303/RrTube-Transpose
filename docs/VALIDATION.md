@@ -214,6 +214,6 @@ STFT / ORT / iSTFT / total의 평균·p95·p99:
 
 변경: RrTube & Transpose가 RrProEQ의 읽기 전용 provider에서 Pro Lifetime 상태를 확인한다. 라이선스가 활성화되지 않았거나 호환되는 provider를 찾을 수 없으면 플레이어 화면 대신 안내 화면을 표시한다. RrProEQ를 여는 버튼과 재확인 버튼을 제공하며 Activity가 foreground로 돌아올 때도 상태를 다시 확인한다. provider는 `com.example.transpose` 패키지가 포함된 UID의 요청만 처리한다.
 
-- 이 source branch의 CI 빌드는 아직 실행 전이다.
-- Android 기기에서 앱 간 실제 동작은 아직 확인하지 않았다. provider가 포함된 RrProEQ 테스트 빌드와 최신 RrTube 테스트 빌드를 같은 기기에 설치해 확인해야 한다.
+- GitHub Actions Build APK #14가 성공했고 private test APK artifact를 생성했다. PR 테스트 빌드에는 `.protest` application ID suffix를 적용한다.
+- Android 기기에서 앱 간 실제 동작은 아직 확인하지 않았다. provider가 포함된 RrProEQ 테스트 APK와 RrTube `.protest` APK를 같은 기기에 설치해 확인해야 한다.
 - production APK와 공개 release는 발행하지 않았다.
