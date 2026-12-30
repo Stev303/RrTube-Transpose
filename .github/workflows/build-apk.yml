@@ -3,6 +3,8 @@ name: Build APK
 on:
   push:
     branches: [main]
+  pull_request:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -31,7 +33,12 @@ jobs:
         with:
           gradle-version: '8.12.1'
 
-      - name: Build debug APK
+      - name: Build private test APK beside the installed app
+        if: github.event_name == 'pull_request'
+        run: gradle assembleDebug -x processDebugGoogleServices -PrrproeqPrivateTest=true --no-daemon
+
+      - name: Build standard debug APK
+        if: github.event_name != 'pull_request'
         run: gradle assembleDebug -x processDebugGoogleServices --no-daemon
 
       - name: Upload APK

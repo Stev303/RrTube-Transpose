@@ -10,6 +10,8 @@
 
 ## 확정한 방향
 
+- RrTube & Transpose는 같은 기기에서 RrProEQ의 활성 Pro Lifetime 라이선스를 확인한 뒤 사용할 수 있다. 체험판은 companion 앱 사용 권한을 열지 않는다.
+
 - 현재 `vocal_separation_core.bin` / `UVR_MDXNET_3_9662_dynT.onnx` 모델과 가중치를 유지한다.
 - 현재 Media3 AudioProcessor → STFT → ONNX → iSTFT 처리 방식을 유지한다.
 - 2026-09-18 결정: 백그라운드 자동 해제를 유지한다. 전경 재생에서 보컬 제거 품질과 안정성을 개선한다. 이전 백그라운드 유지 목표는 대체됐다.
