@@ -22,7 +22,7 @@ jobs:
           java-version: '17'
 
       - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
+        uses: android-actions/setup-android@v3`r`n        with:`r`n          packages: platform-tools platforms;android-34 build-tools;34.0.0
 
       - name: Build debug APK
         run: ./gradlew assembleDebug -x processDebugGoogleServices --no-daemon
@@ -34,3 +34,5 @@ jobs:
           path: app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
           retention-days: 14
+
+
