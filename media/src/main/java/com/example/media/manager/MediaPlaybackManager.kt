@@ -124,7 +124,8 @@ class MediaPlaybackManager @Inject constructor(
                     delay(500)
                     val controller = mediaControllerFlow.value
                     if (playbackGeneration == failedGeneration &&
-                        controller?.currentMediaItem?.mediaId == failedMediaId
+                        controller != null &&
+                        controller.currentMediaItem?.mediaId == failedMediaId
                     ) {
                         controller.seekToNextMediaItem()
                     }
