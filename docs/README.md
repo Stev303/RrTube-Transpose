@@ -133,7 +133,7 @@ Room DB는 버전 3, `playlists`/`videos` 두 테이블이며 1→2, 2→3 migra
 
 DataStore에는 repeat/shuffle/video quality/audio quality가 저장된다. 오디오 효과 파라미터는 현재 AudioEffectsManager의 메모리 StateFlow 중심이다. NewPipe는 downloader/manager/pager/mapper/repository로 분리되고, 검색·채널·재생목록 페이지를 상태 있는 pager로 처리한다. 검색 제안은 Retrofit, 업데이트 정보는 Firebase Remote Config, 오류 보고는 `CrashReporter` 인터페이스를 거친 Firebase Crashlytics다.
 
-버전 카탈로그 기준 Kotlin 2.0.21, AGP 8.5.2, Media3 1.4.1, NewPipe v0.26.3, Room 2.6.1, 앱 1.3.7/code 13, minSdk 25/compile·target 34다. 업데이트 확인은 GitHub Releases API에서 최신 태그와 APK asset 다운로드 URL을 읽는다. 설치 파일은 앱 캐시에 저장하고 FileProvider URI로 Android 패키지 설치 화면을 연다. 이는 로컬 설정값이며 외부 최신 버전을 조사한 결과는 아니다.
+버전 카탈로그 기준 Kotlin 2.0.21, AGP 8.5.2, Media3 1.4.1, NewPipe v0.26.3, Room 2.6.1, 앱 1.3.8/code 14, minSdk 25/compile·target 34다. 업데이트 확인은 GitHub Releases API에서 최신 태그와 APK asset 다운로드 URL을 읽는다. 설치 파일은 앱 캐시에 저장하고 FileProvider URI로 Android 패키지 설치 화면을 연다. 이는 로컬 설정값이며 외부 최신 버전을 조사한 결과는 아니다.
 
 convention은 Java/JVM 1.8, kapt/Hilt/Room, Compose 및 의존성 묶음을 중앙 관리한다. native는 NDK 27.0.12077973, CMake 3.22.1, C++17, android-26 플랫폼 인자를 사용한다. minSdk 25와 native android-26의 실제 패키지 호환성은 별도 확인 대상이다. release는 현재 debug signing과 minify/resource shrink를 사용한다.
 

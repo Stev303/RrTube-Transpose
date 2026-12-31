@@ -222,3 +222,7 @@ STFT / ORT / iSTFT / total의 평균·p95·p99:
 ## 2026-12-31: 앱 내 업데이트 APK 다운로드
 
 최신 릴리스 API 응답의 APK asset URL을 사용해 앱 캐시에 APK를 다운로드하고 FileProvider URI로 Android 패키지 설치 화면을 열도록 변경했다. Android 8 이상에서 이 앱의 외부 APK 설치 허용이 꺼져 있으면 관련 시스템 설정으로 이동한다. 버전은 1.3.7/code 13이다. `git diff --check` 통과. 로컬 Gradle 빌드는 Java/JAVA_HOME이 없어 실행하지 못했으며 Android 설치 흐름과 공개 릴리스 동작은 미검증이다.
+
+## 2026-12-31: 재생 오류 후 같은 항목 재시도
+
+Media3가 재생 오류를 보낸 뒤 같은 항목의 Play 동작은 IDLE prepare만 하면 기존의 만료/실패 stream URL을 다시 쓸 수 있었다. 오류가 난 mediaId를 기억하고 같은 항목을 다시 재생하면 MediaItem을 다시 만들어 URL 조회를 재시작한다. Playlist 오류의 지연 자동 skip은 사용자가 먼저 재시도해 재생 generation이 바뀌면 취소한다. 1.3.8/code 14. 소스 검토와 `git diff --check`만 수행했으며 Android 기기에서 오류 재현/복구와 Gradle 빌드는 아직 검증하지 않았다.

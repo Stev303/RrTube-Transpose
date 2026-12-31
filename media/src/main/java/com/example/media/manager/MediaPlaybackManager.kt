@@ -52,6 +52,8 @@ class MediaPlaybackManager @Inject constructor(
     private val mediaItemCache = mutableMapOf<String, PlayableItem>()
     private var desiredRepeatMode: RepeatMode = RepeatMode.OFF
     private var desiredShuffleMode: Boolean = false
+    private var failedMediaItemId: String? = null
+    private var playbackGeneration = 0L
 
     val mediaControllerFlow: StateFlow<MediaController?> = controllerProvider.mediaController
 
@@ -72,6 +74,7 @@ class MediaPlaybackManager @Inject constructor(
         }
 
         override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
+            if (mediaItem?.mediaId != failedMediaItemId) failedMediaItemId = null
             scope.launch {
                 handleMediaItemTransition(mediaItem)
             }
@@ -80,6 +83,8 @@ class MediaPlaybackManager @Inject constructor(
         @OptIn(UnstableApi::class)
         override fun onPlayerError(error: PlaybackException) {
             val currentItem = nowPlayingStateHolder.currentItem.value
+            val failedMediaId = mediaControllerFlow.value?.currentMediaItem?.mediaId
+            val failedGeneration = playbackGeneration
             val isPlaylist = nowPlayingStateHolder.playbackType.value == PlaybackType.PLAYLIST
             val hasNext = nowPlayingStateHolder.hasNext()
 
@@ -104,6 +109,7 @@ class MediaPlaybackManager @Inject constructor(
             }
 
             scope.launch {
+                failedMediaItemId = failedMediaId
                 if (isPlaylist && hasNext) {
                     nowPlayingStateHolder.emitPlaybackError(
                         PlaybackError.PlaylistItemError(
@@ -116,7 +122,12 @@ class MediaPlaybackManager @Inject constructor(
                         )
                     )
                     delay(500)
-                    mediaControllerFlow.value?.seekToNextMediaItem()
+                    val controller = mediaControllerFlow.value
+                    if (playbackGeneration == failedGeneration &&
+                        controller?.currentMediaItem?.mediaId == failedMediaId
+                    ) {
+                        controller.seekToNextMediaItem()
+                    }
                 } else {
                     nowPlayingStateHolder.emitPlaybackError(
                         PlaybackError.SingleItemError(
@@ -299,12 +310,39 @@ class MediaPlaybackManager @Inject constructor(
     }
 
     private fun toggleCurrentPlayback(ctrl: MediaController) {
+        if (failedMediaItemId != null && ctrl.currentMediaItem?.mediaId == failedMediaItemId) {
+            retryFailedCurrentItem(ctrl)
+            return
+        }
+
         if (ctrl.playbackState == Player.STATE_IDLE || ctrl.playbackState == Player.STATE_ENDED) {
             resumeCurrentItem(ctrl)
         } else if (ctrl.isPlaying) {
             ctrl.pause()
         } else {
             ctrl.play()
+        }
+    }
+
+    private fun retryFailedCurrentItem(ctrl: MediaController) {
+        val failedId = failedMediaItemId ?: return
+        failedMediaItemId = null
+        Logger.d("Recreating failed media item for retry: $failedId")
+
+        if (nowPlayingStateHolder.playbackType.value == PlaybackType.PLAYLIST) {
+            val items = nowPlayingStateHolder.currentPlaylist.value
+            if (items.isNotEmpty()) {
+                val index = ctrl.currentMediaItemIndex.coerceIn(items.indices)
+                prepareAndPlayItems(null, items, index)
+                return
+            }
+        }
+
+        val item = nowPlayingStateHolder.currentItem.value ?: mediaItemCache[failedId]
+        if (item != null) {
+            prepareAndPlayItems(item, emptyList())
+        } else {
+            resumeCurrentItem(ctrl)
         }
     }
 
@@ -460,6 +498,8 @@ class MediaPlaybackManager @Inject constructor(
         playlistItems: List<PlayableItem>,
         startIndex: Int = 0
     ) {
+        playbackGeneration += 1
+        failedMediaItemId = null
         Logger.d("prepareAndPlayItems START - singleItem: ${singleItem?.id}, playlistSize: ${playlistItems.size}")
         val ctrl = mediaControllerFlow.value
         if (ctrl == null) {
