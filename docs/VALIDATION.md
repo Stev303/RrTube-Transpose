@@ -218,3 +218,7 @@ STFT / ORT / iSTFT / total의 평균·p95·p99:
 - GitHub Actions Build APK #14가 성공했고 private test APK artifact를 생성했다. PR 테스트 빌드에는 `.protest` application ID suffix를 적용한다.
 - Android 기기에서 앱 간 실제 동작은 아직 확인하지 않았다. provider가 포함된 RrProEQ 테스트 APK와 RrTube `.protest` APK를 같은 기기에 설치해 확인해야 한다.
 - production APK와 공개 release는 발행하지 않았다.
+
+## 2026-12-31: 앱 내 업데이트 APK 다운로드
+
+최신 릴리스 API 응답의 APK asset URL을 사용해 앱 캐시에 APK를 다운로드하고 FileProvider URI로 Android 패키지 설치 화면을 열도록 변경했다. Android 8 이상에서 이 앱의 외부 APK 설치 허용이 꺼져 있으면 관련 시스템 설정으로 이동한다. 버전은 1.3.7/code 13이다. `git diff --check` 통과. 로컬 Gradle 빌드는 Java/JAVA_HOME이 없어 실행하지 못했으며 Android 설치 흐름과 공개 릴리스 동작은 미검증이다.

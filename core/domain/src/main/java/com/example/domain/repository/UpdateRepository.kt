@@ -9,6 +9,7 @@ data class UpdateInfo(
     val latestVersion: String,
     val isUpdateAvailable: Boolean,
     val updateUrl: String = "https://github.com/Stev303/RrTube-Transpose/releases/latest",
+    val apkDownloadUrl: String = "",
     val releaseNotesEn: String = "",
     val releaseNotesKo: String = ""
 )

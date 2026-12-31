@@ -87,4 +87,7 @@
     <string name="player_play">Play</string>
     <string name="player_exit_fullscreen">Exit fullscreen</string>
     <string name="player_fullscreen">Fullscreen</string>
+    <string name="update_download_unavailable">The latest release does not include a downloadable APK.</string>
+    <string name="update_download_failed">Could not download the update. Check your connection and try again.</string>
+    <string name="update_install_permission_denied">Allow installs from this app to continue updating.</string>
 </resources>

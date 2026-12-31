@@ -1,7 +1,9 @@
 package com.example.main
 
 import android.content.Context
+import android.net.Uri
 import android.os.SystemClock
+import androidx.core.content.FileProvider
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -34,6 +36,7 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.FlowPreview
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -48,7 +51,11 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import org.schabi.newpipe.extractor.stream.VideoStream
+import java.io.File
+import java.net.HttpURLConnection
+import java.net.URL
 import javax.inject.Inject
 
 private const val SEARCH_QUERY = "search_query"
@@ -84,6 +91,9 @@ class MainViewModel @Inject constructor(
 
     private val _toastEvent = Channel<String>(Channel.BUFFERED)
     val toastEvent = _toastEvent.receiveAsFlow()
+    private val _updateInstallEvent = Channel<Uri>(Channel.BUFFERED)
+    val updateInstallEvent = _updateInstallEvent.receiveAsFlow()
+    private var isDownloadingUpdate = false
 
     private val videoDetailCache = mutableMapOf<String, VideoDetail>()
     private var hasCheckedUpdateOnStartup = false
@@ -422,8 +432,53 @@ class MainViewModel @Inject constructor(
     }
 
     fun onUpdateClicked() {
-        (_updateDialogState.value as? UpdateDialogState.Visible)?.let { state ->
-            _updateDialogState.value = UpdateDialogState.Hidden
+        val updateInfo = (_updateDialogState.value as? UpdateDialogState.Visible)?.updateInfo ?: return
+        _updateDialogState.value = UpdateDialogState.Hidden
+        if (isDownloadingUpdate) return
+        if (updateInfo.apkDownloadUrl.isBlank()) {
+            viewModelScope.launch { _toastEvent.send(context.getString(R.string.update_download_unavailable)) }
+            return
+        }
+        isDownloadingUpdate = true
+        viewModelScope.launch {
+            try {
+                val apkUri = withContext(Dispatchers.IO) {
+                    val updatesDir = File(context.cacheDir, "updates").apply { mkdirs() }
+                    val destination = File(updatesDir, "rrtube-${updateInfo.latestVersion}.apk")
+                    val partial = File(updatesDir, "${destination.name}.part")
+                    var connection: HttpURLConnection? = null
+                    try {
+                        connection = URL(updateInfo.apkDownloadUrl).openConnection() as HttpURLConnection
+                        connection.connectTimeout = 15_000
+                        connection.readTimeout = 30_000
+                        connection.instanceFollowRedirects = true
+                        connection.setRequestProperty("User-Agent", "RrTube-Transpose-Android")
+                        if (connection.responseCode != HttpURLConnection.HTTP_OK) {
+                            error("APK download returned HTTP ${connection.responseCode}")
+                        }
+                        connection.inputStream.use { input ->
+                            partial.outputStream().use { output -> input.copyTo(output) }
+                        }
+                        check(partial.length() > 0L) { "Downloaded APK is empty" }
+                        if (destination.exists()) destination.delete()
+                        check(partial.renameTo(destination)) { "Could not finalize downloaded APK" }
+                        FileProvider.getUriForFile(
+                            context,
+                            "${context.packageName}.updateprovider",
+                            destination
+                        )
+                    } finally {
+                        connection?.disconnect()
+                        if (partial.exists()) partial.delete()
+                    }
+                }
+                _updateInstallEvent.send(apkUri)
+            } catch (e: Exception) {
+                Logger.e("UpdateRepository: APK download failed", e)
+                _toastEvent.send(context.getString(R.string.update_download_failed))
+            } finally {
+                isDownloadingUpdate = false
+            }
         }
     }
 

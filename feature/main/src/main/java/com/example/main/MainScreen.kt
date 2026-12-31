@@ -5,6 +5,9 @@ import android.app.Activity
 import android.content.Context
 import android.content.ContextWrapper
 import android.content.Intent
+import android.net.Uri
+import android.os.Build
+import android.provider.Settings
 import android.content.pm.ActivityInfo
 import android.content.res.Configuration
 import androidx.activity.compose.BackHandler
@@ -83,6 +86,26 @@ fun MainScreen(
     val coroutineScope = rememberCoroutineScope()
     val context = LocalContext.current
     val updateDialogState by mainViewModel.updateDialogState.collectAsStateWithLifecycle()
+    var pendingUpdateApk by remember { mutableStateOf<Uri?>(null) }
+    val installPermissionLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.StartActivityForResult()
+    ) {
+        val apkUri = pendingUpdateApk
+        if (apkUri != null && (Build.VERSION.SDK_INT < Build.VERSION_CODES.O ||
+                context.packageManager.canRequestPackageInstalls())
+        ) {
+            pendingUpdateApk = null
+            context.startActivity(
+                Intent(Intent.ACTION_VIEW).apply {
+                    setDataAndType(apkUri, "application/vnd.android.package-archive")
+                    addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                }
+            )
+        } else if (apkUri != null) {
+            pendingUpdateApk = null
+            ToastUtil.showShort(context, R.string.update_install_permission_denied)
+        }
+    }
     val localSearchQuery by mainViewModel.localSearchQuery.collectAsStateWithLifecycle()
     val isLocalSearchActive by mainViewModel.isLocalSearchActive.collectAsStateWithLifecycle()
     val searchQuery by mainViewModel.searchQuery.collectAsStateWithLifecycle()
@@ -127,6 +150,29 @@ fun MainScreen(
     LaunchedEffect(Unit) {
         mainViewModel.toastEvent.collect { message ->
             ToastUtil.showShort(context, message)
+        }
+    }
+
+    LaunchedEffect(Unit) {
+        mainViewModel.updateInstallEvent.collect { apkUri ->
+            pendingUpdateApk = apkUri
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O &&
+                !context.packageManager.canRequestPackageInstalls()
+            ) {
+                installPermissionLauncher.launch(
+                    Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES).apply {
+                        data = "package:${context.packageName}".toUri()
+                    }
+                )
+            } else {
+                pendingUpdateApk = null
+                context.startActivity(
+                    Intent(Intent.ACTION_VIEW).apply {
+                        setDataAndType(apkUri, "application/vnd.android.package-archive")
+                        addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                    }
+                )
+            }
         }
     }
 
@@ -320,13 +366,7 @@ fun MainScreen(
             UpdateDialog(
                 updateInfo = state.updateInfo,
                 onUpdateClick = {
-                    // GitHub 릴리즈 페이지 열기
-                    val intent = Intent(
-                        Intent.ACTION_VIEW,
-                        state.updateInfo.updateUrl.toUri()
-                    )
-                    context.startActivity(intent)
-                    mainViewModel.dismissUpdateDialog()
+                    mainViewModel.onUpdateClicked()
                 },
                 onDismiss = {
                     mainViewModel.dismissUpdateDialog()

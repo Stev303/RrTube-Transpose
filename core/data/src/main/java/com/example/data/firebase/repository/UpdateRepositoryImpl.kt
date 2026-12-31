@@ -41,12 +41,19 @@ class UpdateRepositoryImpl @Inject constructor(
             val currentVersion = getCurrentVersion()
             val releaseUrl = release.optString("html_url", LATEST_RELEASE_PAGE)
                 .ifBlank { LATEST_RELEASE_PAGE }
+            val assets = release.optJSONArray("assets")
+            val apkDownloadUrl = (0 until (assets?.length() ?: 0))
+                .mapNotNull { assets?.optJSONObject(it) }
+                .firstOrNull { it.optString("name").endsWith(".apk", ignoreCase = true) }
+                ?.optString("browser_download_url")
+                .orEmpty()
 
             UpdateInfo(
                 currentVersion = currentVersion,
                 latestVersion = latestVersion,
                 isUpdateAvailable = isVersionLower(currentVersion, latestVersion),
                 updateUrl = releaseUrl,
+                apkDownloadUrl = apkDownloadUrl,
                 releaseNotesEn = release.optString("body")
             )
         } catch (e: Exception) {
