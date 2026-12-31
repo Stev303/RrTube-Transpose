@@ -78,6 +78,8 @@ flowchart TD
 5. 매니저는 현재 항목의 ID를 확인해 MediaItem을 교체한다. 합본만 pending 로더에 URL을 전달한다. 분리 재생은 교체로 기존 대기를 취소한다. 소스 팩토리는 별도 오디오 URL이 있으면 두 DASH 소스를 병합한다. manifest 생성 실패 시 합본이 있으면 합본을 쓰고, 합본이 없거나 manifest 파싱이 실패하면 두 URL을 직접 병합한다.
 6. 컨트롤러 listener가 재생·전환·오류 상태를 갱신한다. 재생목록 오류는 다음 항목으로 넘기는 처리가 있다.
 
+재생 버튼은 현재 MediaItem이 `STATE_IDLE`이면 `prepare()` 후 재생하고, `STATE_ENDED`이면 현재 항목 처음으로 이동한 뒤 재생한다. 같은 곡을 다시 선택해 재생/일시정지하는 경로도 같은 복구 처리를 사용해 스트림 오류 뒤 항목 교체 없이 재시도할 수 있다.
+
 `PendingMediaItemResolver`는 ConcurrentHashMap과 CountDownLatch를 사용하며 URL 대기는 30초 제한이다. 서비스의 URL 해결 책임이 완전히 독립된 구조는 아니다. 화면 ViewModel의 생명주기와 영상 상세 조회가 백그라운드 연속 재생에도 영향을 줄 수 있으므로 관련 수정 시 함께 추적해야 한다.
 
 `MediaService.onTaskRemoved()`는 플레이어를 중지하고 목록을 지운다. 일반적인 화면 백그라운드 전환과 최근 앱 목록에서 제거하는 동작을 구분해서 테스트해야 한다.

@@ -6,6 +6,7 @@
 
 | 항목 | 결과 | 한계 |
 |---|---|---|
+| 2026-12-31 playback recovery | `MediaPlaybackManager`에서 재생/같은 항목 토글 시 `STATE_IDLE` prepare 및 `STATE_ENDED` restart 처리 추가 | GitHub CI APK build dan pemulihan di perangkat belum diverifikasi |
 | 이 세션의 초기 구조 분석에서 `:media:testDebugUnitTest` | ThermalPolicy 6개, RollingTelemetry 4개, 총 10개 통과 | DSP 음질·기기 재생 검증 아님. 문서 정리 후 재실행한 것으로 표기하지 않음 |
 | 과거 SM-N981N / SDK33 스레드 벤치마크 | 기기는 연결됐으나 Vocal Removal UI 탐색에서 실패 | 추론 성능 비교 미완료. ‘기기 없음’이라는 더 오래된 보고보다 이 기록이 최신 |
 | 이후 벤치마크 harness 수정 | 전경 확인·한영 라벨·런타임 로그 gate 보강, 과거 기록상 media/benchmark 빌드 통과 | 수정 후 connected 벤치마크 성공 근거 없음 |

@@ -278,7 +278,34 @@ class MediaPlaybackManager @Inject constructor(
 
     fun playPause() {
         val ctrl = mediaControllerFlow.value ?: return
-        if (ctrl.isPlaying) ctrl.pause() else ctrl.play()
+        toggleCurrentPlayback(ctrl)
+    }
+
+    private fun resumeCurrentItem(ctrl: MediaController) {
+        if (ctrl.mediaItemCount == 0) return
+
+        when (ctrl.playbackState) {
+            Player.STATE_IDLE -> {
+                Logger.d("Recovering playback by preparing the current media item")
+                ctrl.prepare()
+            }
+            Player.STATE_ENDED -> {
+                val index = ctrl.currentMediaItemIndex.coerceAtLeast(0)
+                Logger.d("Recovering playback by restarting the ended media item at index=$index")
+                ctrl.seekTo(index, 0L)
+            }
+        }
+        ctrl.play()
+    }
+
+    private fun toggleCurrentPlayback(ctrl: MediaController) {
+        if (ctrl.playbackState == Player.STATE_IDLE || ctrl.playbackState == Player.STATE_ENDED) {
+            resumeCurrentItem(ctrl)
+        } else if (ctrl.isPlaying) {
+            ctrl.pause()
+        } else {
+            ctrl.play()
+        }
     }
 
     fun seekTo(positionMs: Long) {
@@ -384,8 +411,8 @@ class MediaPlaybackManager @Inject constructor(
         Logger.d("MediaPlaybackManager.playSingleItem - isSameItem: $isSameItem, currentMediaId: ${ctrl.currentMediaItem?.mediaId}")
 
         if (isSameItem) {
-            Logger.d("MediaPlaybackManager.playSingleItem - same item, toggling play/pause")
-            if (ctrl.isPlaying) ctrl.pause() else ctrl.play()
+            Logger.d("MediaPlaybackManager.playSingleItem - same item, toggling or recovering playback")
+            toggleCurrentPlayback(ctrl)
             return
         }
 
@@ -406,7 +433,7 @@ class MediaPlaybackManager @Inject constructor(
         val isSameItem = (ctrl.currentMediaItem?.mediaId == targetItemId)
 
         if (isSameItem) {
-            if (ctrl.isPlaying) ctrl.pause() else ctrl.play()
+            toggleCurrentPlayback(ctrl)
             return
         }
 
