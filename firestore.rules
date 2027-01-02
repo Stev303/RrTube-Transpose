@@ -1,0 +1,14 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /activationCodes/{code} {
+      allow get: if request.auth != null
+        && resource.data.active == true
+        && (!('expiresAt' in resource.data) || request.time < resource.data.expiresAt);
+      allow list, create, update, delete: if false;
+    }
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "262179716378",
+    "project_id": "rrtube-transpose",
+    "storage_bucket": "rrtube-transpose.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:262179716378:android:87933ce8b15510a89200a3",
+        "android_client_info": {
+          "package_name": "com.example.transpose"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyA1EcQJHXmAmADd55x0VG2n_HgED9CcYLg"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

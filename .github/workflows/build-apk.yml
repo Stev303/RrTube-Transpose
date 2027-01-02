@@ -39,7 +39,7 @@ jobs:
 
       - name: Build standard debug APK
         if: github.event_name != 'pull_request'
-        run: gradle assembleDebug -x processDebugGoogleServices --no-daemon
+        run: gradle assembleDebug --no-daemon
 
       - name: Upload APK
         uses: actions/upload-artifact@v4

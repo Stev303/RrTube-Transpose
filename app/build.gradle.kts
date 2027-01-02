@@ -52,6 +52,10 @@ composeCompiler {
 }
 
 dependencies {
+    implementation(platform(libs.firebase.bom))
+    implementation(libs.firebase.auth)
+    implementation(libs.firebase.firestore)
+    implementation(libs.kotlinx.coroutines.play.services)
     implementation(project(":core:data"))
     implementation(project(":core:domain"))
     implementation(project(":media"))

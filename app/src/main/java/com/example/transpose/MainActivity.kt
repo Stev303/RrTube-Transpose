@@ -1,72 +1,93 @@
 package com.example.transpose
 
-import android.content.Intent
-import android.net.Uri
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import androidx.lifecycle.lifecycleScope
 import com.example.main.MainScreen
-import com.example.main.ProLifetimeGateScreen
+import com.example.main.ActivationCodeGateScreen
 import com.example.ui.theme.TransposeTheme
 import dagger.hilt.android.AndroidEntryPoint
-import kotlinx.coroutines.Dispatchers
+import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.firestore.FirebaseFirestore
+import com.google.firebase.firestore.Source
+import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
+import kotlinx.coroutines.tasks.await
 
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
-
-    private var hasRrProEqLifetime by mutableStateOf(false)
+    private var hasActivation by mutableStateOf<Boolean?>(null)
+    private var gateMessage by mutableStateOf<String?>(null)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
         setContent {
             TransposeTheme {
-                if (hasRrProEqLifetime) {
-                    MainScreen()
-                } else {
-                    ProLifetimeGateScreen(
-                        onOpenRrProEq = ::openRrProEq,
-                        onCheckAgain = ::refreshRrProEqLifetime
+                when (hasActivation) {
+                    true -> MainScreen()
+                    else -> ActivationCodeGateScreen(
+                        initialMessage = gateMessage,
+                        isChecking = hasActivation == null,
+                        onSubmitCode = { code ->
+                            lifecycleScope.launch {
+                                hasActivation = null
+                                gateMessage = null
+                                val result = validateActivationCode(code)
+                                if (result.first) {
+                                    getSharedPreferences("activation", MODE_PRIVATE)
+                                        .edit().putString("code", code.trim()).apply()
+                                    hasActivation = true
+                                } else {
+                                    hasActivation = false
+                                    gateMessage = result.second
+                                }
+                            }
+                        }
                     )
                 }
             }
         }
-    }
-
-    override fun onResume() {
-        super.onResume()
-        refreshRrProEqLifetime()
-    }
-
-    private fun refreshRrProEqLifetime() {
         lifecycleScope.launch {
-            val isLicensed = withContext(Dispatchers.IO) { readRrProEqLifetimeStatus() }
-            hasRrProEqLifetime = isLicensed
-        }
-    }
-
-    private fun readRrProEqLifetimeStatus(): Boolean = runCatching {
-        val statusUri = Uri.parse("content://com.rr.proeq.lifetime/status")
-        val cursor = contentResolver.query(statusUri, arrayOf("is_pro_lifetime"), null, null, null)
-        if (cursor == null) {
-            false
-        } else {
-            cursor.use {
-                it.moveToFirst() && it.getInt(0) == 1
+            val savedCode = getSharedPreferences("activation", MODE_PRIVATE).getString("code", null)
+            if (savedCode.isNullOrBlank()) {
+                setGate(false, "Masukkan kode aktivasi yang sudah didaftarkan.")
+                return@launch
+            }
+            val result = validateActivationCode(savedCode)
+            if (result.first) setGate(true, null) else {
+                getSharedPreferences("activation", MODE_PRIVATE).edit().remove("code").apply()
+                setGate(false, result.second)
             }
         }
-    }.getOrDefault(false)
+    }
 
-    private fun openRrProEq() {
-        val launchIntent = packageManager.getLaunchIntentForPackage("com.rr.proeq")
-        if (launchIntent != null) {
-            startActivity(launchIntent)
+    private fun setGate(isLicensed: Boolean, error: String?) {
+        runOnUiThread {
+            hasActivation = isLicensed
+            gateMessage = error
         }
+    }
+
+    private suspend fun validateActivationCode(code: String): Pair<Boolean, String> = try {
+        val normalized = code.trim()
+        if (!normalized.matches(Regex("[A-Za-z0-9_-]{12,64}"))) {
+            false to "Kode tidak valid. Periksa kembali kode Anda."
+        } else {
+            val auth = FirebaseAuth.getInstance()
+            if (auth.currentUser == null) auth.signInAnonymously().await()
+            val license = FirebaseFirestore.getInstance().collection("activationCodes")
+                .document(normalized).get(Source.SERVER).await()
+            val active = license.getBoolean("active") == true
+            val expiry = license.getTimestamp("expiresAt")
+            val notExpired = expiry == null || expiry.toDate().time > System.currentTimeMillis()
+            if (license.exists() && active && notExpired) true to ""
+            else false to "Kode belum terdaftar, sudah dinonaktifkan, atau kedaluwarsa."
+        }
+    } catch (_: Exception) {
+        false to "Tidak dapat memeriksa kode. Pastikan internet tersedia lalu coba lagi."
     }
 }
