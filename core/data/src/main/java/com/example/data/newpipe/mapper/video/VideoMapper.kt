@@ -52,7 +52,9 @@ object VideoMapper {
             id = videoId,
             title = item.name,
             description = item.shortDescription ?: "",
-            publishTimestamp = item.uploadDate?.offsetDateTime()?.toInstant()?.toEpochMilli(),
+            publishTimestamp = runCatching {
+                item.uploadDate?.offsetDateTime()?.toInstant()?.toEpochMilli()
+            }.getOrNull(),
             thumbnailUrl = BaseMapper.getHighestResThumbnail(item.thumbnails.firstOrNull()?.url),
             infoType = "Stream",
             uploaderName = item.uploaderName,
@@ -91,7 +93,12 @@ object VideoMapper {
             uploaderId = uploaderId,
             uploaderAvatarUrl = extractor.uploaderAvatars.firstOrNull()?.url,
             uploaderSubscriberCount = extractor.uploaderSubscriberCount,
-            publishTimestamp = extractor.uploadDate?.offsetDateTime()?.toInstant()?.toEpochMilli(),
+            // YouTube's textual dates can temporarily use a format the extractor cannot parse.
+            // A date parsing failure must not prevent the already fetched audio/video streams
+            // from being handed to the player.
+            publishTimestamp = runCatching {
+                extractor.uploadDate?.offsetDateTime()?.toInstant()?.toEpochMilli()
+            }.getOrNull() ?: video.publishTimestamp,
             publishedTimeText = extractor.textualUploadDate,
             viewCount = extractor.viewCount,
             likeCount = extractor.likeCount,
@@ -113,7 +120,9 @@ object VideoMapper {
                     id = videoId,
                     title = relatedVideo.name,
                     description = relatedVideo.shortDescription ?: "",
-                    publishTimestamp = relatedVideo.uploadDate?.offsetDateTime()?.toInstant()?.toEpochMilli(),
+                    publishTimestamp = runCatching {
+                        relatedVideo.uploadDate?.offsetDateTime()?.toInstant()?.toEpochMilli()
+                    }.getOrNull(),
                     thumbnailUrl = BaseMapper.getHighestResThumbnail(relatedVideo.thumbnails.firstOrNull()?.url),
                     infoType = "Stream",
                     uploaderName = relatedVideo.uploaderName,
