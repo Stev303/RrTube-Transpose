@@ -18,6 +18,7 @@ import androidx.media3.datasource.HttpUtil.buildRangeRequestHeader
 import androidx.media3.datasource.TransferListener
 import com.example.util.Logger
 import com.google.common.net.HttpHeaders
+import org.schabi.newpipe.extractor.services.youtube.YoutubeParsingHelper
 import java.io.IOException
 import java.io.InputStream
 import java.io.InterruptedIOException
@@ -143,7 +144,8 @@ class CustomHttpDataSource(
         private const val YOUTUBE_BASE_URL = "https://www.youtube.com"
         private val POST_BODY = byteArrayOf(0x78, 0)
 
-        const val ANDROID_CLIENT_VERSION: String = "19.28.35"
+        private const val WEB_USER_AGENT =
+            "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:153.0) Gecko/20100101 Firefox/153.0"
 
     }
 
@@ -542,19 +544,31 @@ class CustomHttpDataSource(
         }
 
 
-//        // YouTube specific headers
-//        val isWebStreamingUrl = requestUrl.contains("googlevideo.com") || isVideoPlaybackUrl
-//        if (isWebStreamingUrl) {
-//            httpURLConnection.setRequestProperty(HttpHeaders.ORIGIN, YOUTUBE_BASE_URL)
-//            httpURLConnection.setRequestProperty(HttpHeaders.REFERER, YOUTUBE_BASE_URL)
-//            httpURLConnection.setRequestProperty("Sec-Fetch-Dest", "empty")
-//            httpURLConnection.setRequestProperty("Sec-Fetch-Mode", "cors")
-//            httpURLConnection.setRequestProperty("Sec-Fetch-Site", "cross-site")
-//            Logger.d("CustomHttpDataSource: Added YouTube headers for URL: $requestUrl")
-//        }
+        // Web-client playback URLs require the same browser-origin headers as NewPipe.
+        val isWebStreamingUrl = YoutubeParsingHelper.isWebStreamingUrl(requestUrl) ||
+                YoutubeParsingHelper.isWebEmbeddedPlayerStreamingUrl(requestUrl)
+        if (isWebStreamingUrl) {
+            httpURLConnection.setRequestProperty(HttpHeaders.ORIGIN, YOUTUBE_BASE_URL)
+            httpURLConnection.setRequestProperty(HttpHeaders.REFERER, YOUTUBE_BASE_URL)
+            httpURLConnection.setRequestProperty("Sec-Fetch-Dest", "empty")
+            httpURLConnection.setRequestProperty("Sec-Fetch-Mode", "cors")
+            httpURLConnection.setRequestProperty("Sec-Fetch-Site", "cross-site")
+        }
 
         httpURLConnection.setRequestProperty(HttpHeaders.TE, "trailers")
-        httpURLConnection.setRequestProperty(HttpHeaders.USER_AGENT, getAndroidUserAgent())
+        val streamUserAgent = when {
+            YoutubeParsingHelper.isAndroidStreamingUrl(requestUrl) ->
+                YoutubeParsingHelper.getAndroidUserAgent(null)
+
+            YoutubeParsingHelper.isIosStreamingUrl(requestUrl) ->
+                YoutubeParsingHelper.getIosUserAgent(null)
+
+            YoutubeParsingHelper.isVisionOsStreamingUrl(requestUrl) ->
+                YoutubeParsingHelper.getVisionOsUserAgent(null)
+
+            else -> userAgent ?: WEB_USER_AGENT
+        }
+        httpURLConnection.setRequestProperty(HttpHeaders.USER_AGENT, streamUserAgent)
 
 
         httpURLConnection.setRequestProperty(
@@ -587,15 +601,6 @@ class CustomHttpDataSource(
 
         return httpURLConnection
     }
-
-    private fun getAndroidUserAgent(): String {
-        val countryCode = "US"
-        return ("com.google.android.youtube/" + ANDROID_CLIENT_VERSION
-                + " (Linux; U; Android 15; "
-                + countryCode
-                + ") gzip")
-    }
-
 
     private fun buildRangeParameter(position: Long, length: Long): String? {
         if (position == 0L && length == C.LENGTH_UNSET.toLong()) {
