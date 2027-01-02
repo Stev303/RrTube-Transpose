@@ -37,13 +37,19 @@ class MediaModule {
     @Provides
     @Singleton
     fun provideCustomMediaSourceFactory(@ApplicationContext context: Context): CustomMediaSourceFactory {
-        val custom = CustomHttpDataSource.Factory()
-            .setRangeParameterEnabled(true)
+        fun youtubeDataSource(rangeParameterEnabled: Boolean) = CustomHttpDataSource.Factory()
+            .setRangeParameterEnabled(rangeParameterEnabled)
             .setRnParameterEnabled(true)
             .setKeepPostFor302Redirects(true)
             .setAllowCrossProtocolRedirects(true)
 
-        return CustomMediaSourceFactory(context, custom)
+        // NewPipe's YouTube data source warns that the range URL parameter breaks
+        // ProgressiveMediaSource. Use the standard Range header for progressive streams.
+        return CustomMediaSourceFactory(
+            context = context,
+            progressiveDataSourceFactory = youtubeDataSource(rangeParameterEnabled = false),
+            dashDataSourceFactory = youtubeDataSource(rangeParameterEnabled = true)
+        )
     }
 
     @OptIn(UnstableApi::class)

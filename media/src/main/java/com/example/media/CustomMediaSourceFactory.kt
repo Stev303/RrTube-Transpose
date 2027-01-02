@@ -27,7 +27,8 @@ import java.io.File
 @OptIn(UnstableApi::class)
 class CustomMediaSourceFactory(
     private val context: Context,
-    private val dataSourceFactory: CustomHttpDataSource.Factory
+    private val progressiveDataSourceFactory: CustomHttpDataSource.Factory,
+    private val dashDataSourceFactory: CustomHttpDataSource.Factory
 ) : MediaSource.Factory {
 
     private val CACHE_FOLDER_NAME: String = "exoplayer"
@@ -38,6 +39,8 @@ class CustomMediaSourceFactory(
     private var bandwidthMeter: DefaultBandwidthMeter? = null
     private var cacheFactory:
             CacheDataSource.Factory? = null
+    private var progressiveCacheFactory:
+            CacheDataSource.Factory? = null
     private var defaultDashChunkSourceFactory: DefaultDashChunkSource.Factory? = null
     private var youtubeDashMediaSource: DashMediaSource.Factory? = null
 
@@ -47,7 +50,11 @@ class CustomMediaSourceFactory(
         bandwidthMeter = DefaultBandwidthMeter.Builder(context).build()
 
         cacheFactory = CacheDataSource.Factory()
-            .setUpstreamDataSourceFactory(dataSourceFactory)
+            .setUpstreamDataSourceFactory(dashDataSourceFactory)
+            .setCache(cache!!)
+
+        progressiveCacheFactory = CacheDataSource.Factory()
+            .setUpstreamDataSourceFactory(progressiveDataSourceFactory)
             .setCache(cache!!)
 
         defaultDashChunkSourceFactory = DefaultDashChunkSource.Factory(cacheFactory!!)
@@ -90,7 +97,7 @@ class CustomMediaSourceFactory(
         if (PendingMediaItemResolver.isPendingUri(mediaItem.localConfiguration?.uri)) {
             Logger.d("CustomMediaSourceFactory: Using pending source for mediaId=${mediaItem.mediaId}")
             return ProgressiveMediaSource.Factory(
-                PendingMediaDataSource.Factory(dataSourceFactory)
+                PendingMediaDataSource.Factory(progressiveDataSourceFactory)
             ).createMediaSource(mediaItem)
         }
 
@@ -103,7 +110,7 @@ class CustomMediaSourceFactory(
         val audioUrl = extras?.getString("audioUrl")
         if (audioUrl.isNullOrBlank()) {
             Logger.d("Using combined stream for ${mediaItem.mediaId}")
-            return ProgressiveMediaSource.Factory(dataSourceFactory)
+            return ProgressiveMediaSource.Factory(progressiveDataSourceFactory)
                 .createMediaSource(mediaItem)
         }
 
@@ -127,7 +134,7 @@ class CustomMediaSourceFactory(
         }
 
         Logger.d("Merging direct streams for ${mediaItem.mediaId}")
-        val factory = ProgressiveMediaSource.Factory(cacheFactory!!)
+        val factory = ProgressiveMediaSource.Factory(progressiveCacheFactory!!)
         return MergingMediaSource(
             true,
             factory.createMediaSource(mediaItem),
