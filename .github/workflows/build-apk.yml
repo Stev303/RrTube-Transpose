@@ -2,7 +2,7 @@ name: Build APK
 
 on:
   push:
-    branches: [main]
+    branches: [main, private/standalone-pro-lifetime]
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -34,11 +34,11 @@ jobs:
           gradle-version: '8.12.1'
 
       - name: Build private test APK beside the installed app
-        if: github.event_name == 'pull_request'
+        if: github.event_name == 'pull_request' || github.ref == 'refs/heads/private/standalone-pro-lifetime'
         run: gradle assembleDebug -x processDebugGoogleServices -PstandaloneProLifetimeTest=true --no-daemon
 
       - name: Build standard debug APK
-        if: github.event_name != 'pull_request'
+        if: github.event_name != 'pull_request' && github.ref != 'refs/heads/private/standalone-pro-lifetime'
         run: gradle assembleDebug -x processDebugGoogleServices --no-daemon
 
       - name: Upload APK

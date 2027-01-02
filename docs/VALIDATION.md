@@ -229,4 +229,4 @@ Media3가 재생 오류를 보낸 뒤 같은 항목의 Play 동작은 IDLE prepa
 
 ## 2026-12-31: standalone Pro Lifetime private prototype
 
-별도 local branch `private/standalone-pro-lifetime`에서 RrProEQ provider 확인을 제거하고, 앱 자체 activation screen과 앱 전용 preferences 저장을 추가했다. 시험 코드 `RRTUBE-LIFETIME-PRIVATE-2027`을 입력하면 활성화되고 이후 실행에도 상태를 유지한다. PR debug test applicationId suffix는 `.lifetimetest`로 바꿨다. 이 고정 코드는 공개 배포 라이선스가 아니며 서명 검증/코드 발급 backend가 없다. `git diff --check` 외 Android 빌드와 실제 기기 활성화는 검증하지 않았다. 이 branch는 main에 병합하거나 원격에 push하지 않았다.
+별도 branch `private/standalone-pro-lifetime`에서 RrProEQ provider 확인을 제거하고, 앱 자체 activation screen과 앱 전용 preferences 저장을 추가했다. 시험 코드 `RRTUBE-LIFETIME-PRIVATE-2027`을 입력하면 활성화되고 이후 실행에도 상태를 유지한다. test applicationId suffix는 `.lifetimetest`다. 이 고정 코드는 공개 배포 라이선스가 아니며 서명 검증/코드 발급 backend가 없다. 코드는 별도 branch에만 push해 APK artifact를 빌드한다. Android 빌드와 실제 기기 활성화는 artifact 생성 후 확인한다.
