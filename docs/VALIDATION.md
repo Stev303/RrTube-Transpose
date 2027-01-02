@@ -230,3 +230,7 @@ Media3가 재생 오류를 보낸 뒤 같은 항목의 Play 동작은 IDLE prepa
 ## 2027-01-02: YouTube range handling by source type
 
 NewPipe's YouTube HTTP source documents that the URL `range` parameter breaks `ProgressiveMediaSource`. The app enabled it globally, including combined YouTube streams and pending items backed by `ProgressiveMediaSource`. Split the source configuration: progressive streams now use the standard HTTP `Range` header; DASH streams retain the YouTube URL range parameter. Bumped to 1.3.10/code 16. `git diff --check` passed; Android playback and Gradle build remain unverified locally because Java is unavailable.
+
+## 2027-01-02: Resume after a YouTube stall
+
+Playback recovery previously recreated failed media items at position 0, and a long `BUFFERING` state without a fatal Media3 error had no recovery path. Retry and playlist recovery now retain the current position. After an item has played, a continued buffer for 20 seconds triggers up to two bounded stream refreshes, only while playback is still requested and the same item remains active. Bumped to 1.3.11/code 17. `git diff --check` passed; Android playback and Gradle build remain unverified locally because Java is unavailable.

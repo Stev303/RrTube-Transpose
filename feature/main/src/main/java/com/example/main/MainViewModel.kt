@@ -315,6 +315,9 @@ class MainViewModel @Inject constructor(
         }
         viewModelScope.launch {
             nowPlayingStateHolder.playbackErrorEvent.collect { error ->
+                error.itemId?.let { failedId ->
+                    videoDetailCache.remove(failedId)
+                }
                 val errorMessage = when (error) {
                     is PlaybackError.PlaylistItemError -> {
                         if (error.skippedToNext) {
@@ -332,10 +335,10 @@ class MainViewModel @Inject constructor(
         }
         viewModelScope.launch {
             nowPlayingStateHolder.videoRefreshRequest.collect { videoId ->
+                videoDetailCache.remove(videoId)
                 val video = nowPlayingStateHolder.currentVideo.value
                 if (video?.id == videoId) {
                     Logger.d("Refreshing YouTube stream details after playback retry: $videoId")
-                    videoDetailCache.remove(videoId)
                     fetchCurrentVideoDetailData(video, forceRefresh = true)
                 }
             }

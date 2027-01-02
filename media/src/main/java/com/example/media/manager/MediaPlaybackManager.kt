@@ -25,6 +25,7 @@ import com.example.util.CrashReporter
 import com.example.util.Logger
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.StateFlow
@@ -54,6 +55,15 @@ class MediaPlaybackManager @Inject constructor(
     private var desiredShuffleMode: Boolean = false
     private var failedMediaItemId: String? = null
     private var playbackGeneration = 0L
+    private var bufferingRecoveryJob: Job? = null
+    private var activeMediaId: String? = null
+    private var activeMediaHasPlayed = false
+    private var bufferingRecoveryAttempts = 0
+
+    private companion object {
+        const val BUFFERING_RECOVERY_DELAY_MS = 20_000L
+        const val MAX_AUTOMATIC_BUFFERING_RECOVERIES = 2
+    }
 
     val mediaControllerFlow: StateFlow<MediaController?> = controllerProvider.mediaController
 
@@ -74,7 +84,15 @@ class MediaPlaybackManager @Inject constructor(
         }
 
         override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
-            if (mediaItem?.mediaId != failedMediaItemId) failedMediaItemId = null
+            val mediaId = mediaItem?.mediaId
+            if (mediaId != null && mediaId != activeMediaId) {
+                cancelBufferingRecovery()
+                activeMediaId = mediaId
+                activeMediaHasPlayed = false
+                bufferingRecoveryAttempts = 0
+            }
+            if (mediaId != failedMediaItemId) failedMediaItemId = null
+            if (mediaId == null) cancelBufferingRecovery()
             scope.launch {
                 handleMediaItemTransition(mediaItem)
             }
@@ -146,6 +164,19 @@ class MediaPlaybackManager @Inject constructor(
         override fun onIsPlayingChanged(isPlaying: Boolean) {
             Logger.d("🎵 isPlaying: $isPlaying")
             nowPlayingStateHolder.setIsPlaying(isPlaying)
+            if (isPlaying) {
+                activeMediaHasPlayed = true
+                cancelBufferingRecovery()
+            }
+        }
+
+        override fun onPlayWhenReadyChanged(playWhenReady: Boolean, reason: Int) {
+            val ctrl = mediaControllerFlow.value ?: return
+            if (playWhenReady && ctrl.playbackState == Player.STATE_BUFFERING) {
+                scheduleBufferingRecovery(ctrl)
+            } else if (!playWhenReady) {
+                cancelBufferingRecovery()
+            }
         }
 
         override fun onPlaybackStateChanged(playbackState: Int) {
@@ -161,8 +192,15 @@ class MediaPlaybackManager @Inject constructor(
             val ctrl = mediaControllerFlow.value ?: return
             throttledUpdatePlaybackState(ctrl)
 
-            if (playbackState == Player.STATE_ENDED) {
-                handleTrackEnded()
+            when (playbackState) {
+                Player.STATE_BUFFERING -> scheduleBufferingRecovery(ctrl)
+                Player.STATE_ENDED -> {
+                    cancelBufferingRecovery()
+                    bufferingRecoveryAttempts = 0
+                    activeMediaHasPlayed = false
+                    handleTrackEnded()
+                }
+                else -> cancelBufferingRecovery()
             }
         }
 
@@ -175,6 +213,50 @@ class MediaPlaybackManager @Inject constructor(
         if (currentTime - lastStateUpdateTime >= stateUpdateThrottleMs) {
             updatePlaybackState(controller)
             lastStateUpdateTime = currentTime
+        }
+    }
+
+    private fun cancelBufferingRecovery() {
+        bufferingRecoveryJob?.cancel()
+        bufferingRecoveryJob = null
+    }
+
+    private fun scheduleBufferingRecovery(controller: MediaController) {
+        if (!controller.playWhenReady || !activeMediaHasPlayed || bufferingRecoveryJob?.isActive == true) {
+            return
+        }
+
+        val mediaId = controller.currentMediaItem?.mediaId ?: return
+        if (mediaId != activeMediaId || bufferingRecoveryAttempts >= MAX_AUTOMATIC_BUFFERING_RECOVERIES) {
+            return
+        }
+
+        val generation = playbackGeneration
+        bufferingRecoveryJob = scope.launch {
+            delay(BUFFERING_RECOVERY_DELAY_MS)
+            val currentController = mediaControllerFlow.value ?: return@launch
+            if (playbackGeneration != generation ||
+                currentController.currentMediaItem?.mediaId != mediaId ||
+                currentController.playbackState != Player.STATE_BUFFERING ||
+                !currentController.playWhenReady ||
+                currentController.isPlaying ||
+                !activeMediaHasPlayed
+            ) {
+                return@launch
+            }
+
+            val item = nowPlayingStateHolder.currentItem.value ?: mediaItemCache[mediaId]
+            if (item !is PlayableItem.Remote) {
+                return@launch
+            }
+
+            bufferingRecoveryAttempts += 1
+            val resumePositionMs = currentController.currentPosition.coerceAtLeast(0L)
+            Logger.i(
+                "YouTube playback stalled in BUFFERING; refreshing stream " +
+                    "attempt=$bufferingRecoveryAttempts positionMs=$resumePositionMs itemId=$mediaId"
+            )
+            restartCurrentItem(item, resumePositionMs)
         }
     }
 
@@ -330,26 +412,38 @@ class MediaPlaybackManager @Inject constructor(
         failedMediaItemId = null
         Logger.d("Recreating failed media item for retry: $failedId")
 
+        val resumePositionMs = ctrl.currentPosition.coerceAtLeast(0L)
+
         if (nowPlayingStateHolder.playbackType.value == PlaybackType.PLAYLIST) {
             val items = nowPlayingStateHolder.currentPlaylist.value
             if (items.isNotEmpty()) {
                 val index = ctrl.currentMediaItemIndex.coerceIn(items.indices)
-                prepareAndPlayItems(null, items, index)
-                (items[index] as? PlayableItem.Remote)?.let {
-                    nowPlayingStateHolder.requestVideoRefresh(it.video.id)
-                }
+                restartCurrentItem(items[index], resumePositionMs, items, index)
                 return
             }
         }
 
         val item = nowPlayingStateHolder.currentItem.value ?: mediaItemCache[failedId]
         if (item != null) {
-            prepareAndPlayItems(item, emptyList())
-            if (item is PlayableItem.Remote) {
-                nowPlayingStateHolder.requestVideoRefresh(item.video.id)
-            }
+            restartCurrentItem(item, resumePositionMs)
         } else {
             resumeCurrentItem(ctrl)
+        }
+    }
+
+    private fun restartCurrentItem(
+        item: PlayableItem,
+        resumePositionMs: Long,
+        playlistItems: List<PlayableItem> = emptyList(),
+        startIndex: Int = 0
+    ) {
+        if (playlistItems.isEmpty()) {
+            prepareAndPlayItems(item, emptyList(), startPositionMs = resumePositionMs)
+        } else {
+            prepareAndPlayItems(null, playlistItems, startIndex, resumePositionMs)
+        }
+        if (item is PlayableItem.Remote) {
+            nowPlayingStateHolder.requestVideoRefresh(item.video.id)
         }
     }
 
@@ -503,7 +597,8 @@ class MediaPlaybackManager @Inject constructor(
     private fun prepareAndPlayItems(
         singleItem: PlayableItem?,
         playlistItems: List<PlayableItem>,
-        startIndex: Int = 0
+        startIndex: Int = 0,
+        startPositionMs: Long = 0L
     ) {
         playbackGeneration += 1
         failedMediaItemId = null
@@ -529,7 +624,7 @@ class MediaPlaybackManager @Inject constructor(
                     }
 
                     withContext(mainDispatcher) {
-                        ctrl.setMediaItem(mediaItem)
+                        ctrl.setMediaItem(mediaItem, startPositionMs)
                         nowPlayingStateHolder.updateSingleTrack(singleItem)
                         ctrl.prepare()
                         ctrl.play()
@@ -545,7 +640,7 @@ class MediaPlaybackManager @Inject constructor(
                     }
 
                     withContext(mainDispatcher) {
-                        ctrl.setMediaItems(mediaItems, startIndex, 0L)
+                        ctrl.setMediaItems(mediaItems, startIndex, startPositionMs)
                         nowPlayingStateHolder.updatePlaylistTrack(
                             item = playlistItems[startIndex],
                             playlist = playlistItems,
