@@ -226,3 +226,7 @@ STFT / ORT / iSTFT / total의 평균·p95·p99:
 ## 2026-12-31: 재생 오류 후 같은 항목 재시도
 
 Media3가 재생 오류를 보낸 뒤 같은 항목의 Play 동작은 IDLE prepare만 하면 기존의 만료/실패 stream URL을 다시 쓸 수 있었다. 오류가 난 mediaId를 기억하고 같은 항목을 다시 재생하면 MediaItem을 다시 만들어 URL 조회를 재시작한다. Playlist 오류의 지연 자동 skip은 사용자가 먼저 재시도해 재생 generation이 바뀌면 취소한다. 1.3.9/code 15. v1.3.8 GitHub Actions build failed before release publication; nullable controller guard를 명시한 뒤 새 버전으로 재시도한다. Android 기기에서 오류 재현/복구와 새 Gradle build는 아직 검증되지 않았다.
+
+## 2026-12-31: standalone Pro Lifetime private prototype
+
+별도 local branch `private/standalone-pro-lifetime`에서 RrProEQ provider 확인을 제거하고, 앱 자체 activation screen과 앱 전용 preferences 저장을 추가했다. 시험 코드 `RRTUBE-LIFETIME-PRIVATE-2027`을 입력하면 활성화되고 이후 실행에도 상태를 유지한다. PR debug test applicationId suffix는 `.lifetimetest`로 바꿨다. 이 고정 코드는 공개 배포 라이선스가 아니며 서명 검증/코드 발급 backend가 없다. `git diff --check` 외 Android 빌드와 실제 기기 활성화는 검증하지 않았다. 이 branch는 main에 병합하거나 원격에 push하지 않았다.

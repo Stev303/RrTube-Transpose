@@ -35,7 +35,7 @@ jobs:
 
       - name: Build private test APK beside the installed app
         if: github.event_name == 'pull_request'
-        run: gradle assembleDebug -x processDebugGoogleServices -PrrproeqPrivateTest=true --no-daemon
+        run: gradle assembleDebug -x processDebugGoogleServices -PstandaloneProLifetimeTest=true --no-daemon
 
       - name: Build standard debug APK
         if: github.event_name != 'pull_request'

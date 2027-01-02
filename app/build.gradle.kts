@@ -15,8 +15,8 @@ android {
         ndk {
             abiFilters += listOf("arm64-v8a", "armeabi-v7a")
         }
-        if (providers.gradleProperty("rrproeqPrivateTest").orNull == "true") {
-            applicationIdSuffix = ".protest"
+        if (providers.gradleProperty("standaloneProLifetimeTest").orNull == "true") {
+            applicationIdSuffix = ".lifetimetest"
         }
     }
 

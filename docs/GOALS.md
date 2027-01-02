@@ -10,7 +10,7 @@
 
 ## 확정한 방향
 
-- RrTube & Transpose는 같은 기기에서 RrProEQ의 활성 Pro Lifetime 라이선스를 확인한 뒤 사용할 수 있다. 체험판은 companion 앱 사용 권한을 열지 않는다.
+- 사용자 결정(2026-12-31): RrTube & Transpose는 RrProEQ와 분리된 자체 Pro Lifetime 활성화를 사용한다. 현재 개인 시험용 활성화 코드 프로토타입은 공개 배포용 라이선스 보안 체계가 아니다.
 
 - 현재 `vocal_separation_core.bin` / `UVR_MDXNET_3_9662_dynT.onnx` 모델과 가중치를 유지한다.
 - 현재 Media3 AudioProcessor → STFT → ONNX → iSTFT 처리 방식을 유지한다.
