@@ -10,6 +10,7 @@ android {
 }
 
 dependencies{
+    implementation(libs.newpipeextractor)
     implementation(project(":core:domain"))
     implementation(project(":core:utils"))
     implementation(project(":audio-effect"))
