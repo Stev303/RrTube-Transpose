@@ -141,8 +141,6 @@ class CustomHttpDataSource(
 
         private const val RN_PARAMETER = "&rn="
         private const val YOUTUBE_BASE_URL = "https://www.youtube.com"
-        private val POST_BODY = byteArrayOf(0x78, 0)
-
         const val ANDROID_CLIENT_VERSION: String = "19.28.35"
 
     }
@@ -563,27 +561,29 @@ class CustomHttpDataSource(
         )
         httpURLConnection.instanceFollowRedirects = followRedirects
 
-        httpURLConnection.requestMethod = "POST"
-        httpURLConnection.doOutput = true
-        httpURLConnection.setFixedLengthStreamingMode(POST_BODY.size)
-
-        Logger.d("CustomHttpDataSource: Making POST request to $requestUrl")
+        val client = Uri.parse(requestUrl).getQueryParameter("c")?.uppercase()
+        val isAndroidStreamingUrl = isVideoPlaybackUrl && client?.startsWith("ANDROID") == true
+        httpURLConnection.requestMethod = if (isAndroidStreamingUrl) {
+            "POST"
+        } else {
+            when (httpMethod) {
+                DataSpec.HTTP_METHOD_HEAD -> "HEAD"
+                DataSpec.HTTP_METHOD_POST -> "POST"
+                else -> "GET"
+            }
+        }
+        httpURLConnection.doOutput = httpBody != null
 
         val connectionStartTime = System.currentTimeMillis()
-        httpURLConnection.connect()
+        if (httpBody != null) {
+            httpURLConnection.setFixedLengthStreamingMode(httpBody.size)
+            httpURLConnection.connect()
+            httpURLConnection.outputStream.use { it.write(httpBody) }
+        } else {
+            httpURLConnection.connect()
+        }
         val connectionTime = System.currentTimeMillis() - connectionStartTime
-        Logger.d("CustomHttpDataSource: Connection established in ${connectionTime}ms")
-
-        val os = httpURLConnection.outputStream
-        os.write(POST_BODY)
-        os.close()
-        Logger.d(
-            "CustomHttpDataSource: POST body sent (${POST_BODY.size} bytes: ${
-                POST_BODY.joinToString(
-                    ", "
-                ) { "0x%02x".format(it) }
-            })"
-        )
+        Logger.d("CustomHttpDataSource: ${httpURLConnection.requestMethod} connection established in ${connectionTime}ms")
 
         return httpURLConnection
     }

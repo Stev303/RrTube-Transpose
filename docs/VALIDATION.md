@@ -226,3 +226,7 @@ STFT / ORT / iSTFT / total의 평균·p95·p99:
 ## 2026-12-31: 재생 오류 후 같은 항목 재시도
 
 Media3가 재생 오류를 보낸 뒤 같은 항목의 Play 동작은 IDLE prepare만 하면 기존의 만료/실패 stream URL을 다시 쓸 수 있었다. 오류가 난 mediaId를 기억하고 같은 항목을 다시 재생하면 MediaItem을 다시 만들어 URL 조회를 재시작한다. Playlist 오류의 지연 자동 skip은 사용자가 먼저 재시도해 재생 generation이 바뀌면 취소한다. 1.3.9/code 15. v1.3.8 GitHub Actions build failed before release publication; nullable controller guard를 명시한 뒤 새 버전으로 재시도한다. Android 기기에서 오류 재현/복구와 새 Gradle build는 아직 검증되지 않았다.
+
+## 2027-01-02: 원격 stream data source 연결 수정
+
+코드 추적에서 `MediaModule`이 설정한 `CustomHttpDataSource.Factory`가 `CustomMediaSourceFactory` 생성자에 전달되지만 구현이 이를 쓰지 않고 pending, combined, cache/DASH 경로 모두 `DefaultHttpDataSource.Factory`를 만들고 있었다. 따라서 custom YouTube `rn`/range 처리 옵션이 실제 remote request에 적용되지 않았다. pending, cache upstream, combined stream을 custom factory로 바꾸고 HTTP method를 요청 종류와 Android streaming URL에 따라 선택하도록 수정했다. 1.4.0/code 16. `git diff --check` 외 빌드·기기 playback은 아직 검증하지 않았다. 사용자 보고의 유일한 원인이라고 단정하지 않는다.

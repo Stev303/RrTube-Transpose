@@ -10,6 +10,8 @@
 
 ## 확정한 방향
 
+- 재생 안정성 조사: YouTube용 custom HTTP data source가 원격 stream path에서 실제 사용되는지 확인하고, transport failure와 buffering stall을 재현 가능한 로그로 구분한다.
+
 - RrTube & Transpose는 같은 기기에서 RrProEQ의 활성 Pro Lifetime 라이선스를 확인한 뒤 사용할 수 있다. 체험판은 companion 앱 사용 권한을 열지 않는다.
 
 - 현재 `vocal_separation_core.bin` / `UVR_MDXNET_3_9662_dynT.onnx` 모델과 가중치를 유지한다.
