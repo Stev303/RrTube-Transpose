@@ -45,7 +45,7 @@ fun ActivationCodeGateScreen(
                 color = MaterialTheme.colorScheme.onBackground
             )
             Text(
-                "Masukkan kode aktivasi yang sudah didaftarkan.",
+                "Masukkan kode aktivasi terdaftar. Kode akan terikat ke instalasi ini.",
                 modifier = Modifier.padding(top = 14.dp, bottom = 20.dp),
                 style = MaterialTheme.typography.bodyLarge,
                 color = MaterialTheme.colorScheme.onBackground

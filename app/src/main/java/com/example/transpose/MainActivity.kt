@@ -12,6 +12,7 @@ import com.example.ui.theme.TransposeTheme
 import dagger.hilt.android.AndroidEntryPoint
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
+import com.google.firebase.firestore.FirebaseFirestoreException
 import com.google.firebase.firestore.Source
 import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.launch
@@ -79,13 +80,34 @@ class MainActivity : ComponentActivity() {
         } else {
             val auth = FirebaseAuth.getInstance()
             if (auth.currentUser == null) auth.signInAnonymously().await()
+            val deviceId = auth.currentUser?.uid
+                ?: return false to "Tidak dapat mengenali instalasi ini. Coba lagi."
             val license = FirebaseFirestore.getInstance().collection("activationCodes")
                 .document(normalized).get(Source.SERVER).await()
             val active = license.getBoolean("active") == true
             val expiry = license.getTimestamp("expiresAt")
             val notExpired = expiry == null || expiry.toDate().time > System.currentTimeMillis()
-            if (license.exists() && active && notExpired) true to ""
-            else false to "Kode belum terdaftar, sudah dinonaktifkan, atau kedaluwarsa."
+            if (!license.exists() || !active || !notExpired) {
+                false to "Kode belum terdaftar, sudah dinonaktifkan, atau kedaluwarsa."
+            } else {
+                val registeredDevice = license.getString("boundTo")
+                when {
+                    registeredDevice == deviceId -> true to ""
+                    registeredDevice != null -> false to "Kode ini sudah terdaftar di perangkat lain. Hubungi WhatsApp 085113151791 untuk bantuan."
+                    else -> {
+                        try {
+                            license.reference.update("boundTo", deviceId).await()
+                            true to ""
+                        } catch (error: FirebaseFirestoreException) {
+                            if (error.code == FirebaseFirestoreException.Code.PERMISSION_DENIED) {
+                                false to "Kode ini sudah terdaftar di perangkat lain. Hubungi WhatsApp 085113151791 untuk bantuan."
+                            } else {
+                                throw error
+                            }
+                        }
+                    }
+                }
+            }
         }
     } catch (_: Exception) {
         false to "Tidak dapat memeriksa kode. Pastikan internet tersedia lalu coba lagi."

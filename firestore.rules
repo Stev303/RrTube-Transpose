@@ -2,10 +2,18 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
     match /activationCodes/{code} {
-      allow get: if request.auth != null
-        && resource.data.active == true
-        && (!('expiresAt' in resource.data) || request.time < resource.data.expiresAt);
-      allow list, create, update, delete: if false;
+      function activeLicense() {
+        return resource.data.active == true
+          && (!('expiresAt' in resource.data) || request.time < resource.data.expiresAt);
+      }
+
+      allow get: if request.auth != null && activeLicense();
+      allow update: if request.auth != null
+        && activeLicense()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['boundTo'])
+        && request.resource.data.boundTo == request.auth.uid
+        && (!('boundTo' in resource.data) || resource.data.boundTo == request.auth.uid);
+      allow list, create, delete: if false;
     }
     match /{document=**} {
       allow read, write: if false;
