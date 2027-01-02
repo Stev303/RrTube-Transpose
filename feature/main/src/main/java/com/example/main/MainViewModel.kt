@@ -105,9 +105,9 @@ class MainViewModel @Inject constructor(
     private val _appliedVideoQuality = MutableStateFlow(VideoQuality.AUTO)
     val appliedVideoQuality: StateFlow<VideoQuality> = _appliedVideoQuality.asStateFlow()
 
-    private fun fetchCurrentVideoDetailData(video: Video) =
+    private fun fetchCurrentVideoDetailData(video: Video, forceRefresh: Boolean = false) =
         viewModelScope.launch {
-            videoDetailCache[video.id]?.let { cachedDetail ->
+            if (!forceRefresh) videoDetailCache[video.id]?.let { cachedDetail ->
                 Logger.d("VideoDetail cache hit: ${video.id}")
                 logVideoStreamAvailability(cachedDetail)
                 _videoDetailUiState.value = VideoDetailUiState.Success(cachedDetail)
@@ -328,6 +328,16 @@ class MainViewModel @Inject constructor(
                     }
                 }
                 _playbackErrorMessage.value = errorMessage
+            }
+        }
+        viewModelScope.launch {
+            nowPlayingStateHolder.videoRefreshRequest.collect { videoId ->
+                val video = nowPlayingStateHolder.currentVideo.value
+                if (video?.id == videoId) {
+                    Logger.d("Refreshing YouTube stream details after playback retry: $videoId")
+                    videoDetailCache.remove(videoId)
+                    fetchCurrentVideoDetailData(video, forceRefresh = true)
+                }
             }
         }
         viewModelScope.launch {

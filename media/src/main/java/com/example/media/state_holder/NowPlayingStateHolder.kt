@@ -48,6 +48,9 @@ class NowPlayingStateHolder @Inject constructor() {
     private val _playbackErrorEvent = Channel<PlaybackError>(Channel.BUFFERED)
     val playbackErrorEvent = _playbackErrorEvent.receiveAsFlow()
 
+    private val _videoRefreshRequest = Channel<String>(Channel.BUFFERED)
+    val videoRefreshRequest = _videoRefreshRequest.receiveAsFlow()
+
     private val _playbackType = MutableStateFlow(PlaybackType.SINGLE)
     val playbackType: StateFlow<PlaybackType> = _playbackType.asStateFlow()
 
@@ -233,5 +236,9 @@ class NowPlayingStateHolder @Inject constructor() {
 
     suspend fun emitPlaybackError(error: PlaybackError) {
         _playbackErrorEvent.send(error)
+    }
+
+    fun requestVideoRefresh(videoId: String) {
+        _videoRefreshRequest.trySend(videoId)
     }
 }

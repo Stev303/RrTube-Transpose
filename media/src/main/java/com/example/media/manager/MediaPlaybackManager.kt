@@ -335,6 +335,9 @@ class MediaPlaybackManager @Inject constructor(
             if (items.isNotEmpty()) {
                 val index = ctrl.currentMediaItemIndex.coerceIn(items.indices)
                 prepareAndPlayItems(null, items, index)
+                (items[index] as? PlayableItem.Remote)?.let {
+                    nowPlayingStateHolder.requestVideoRefresh(it.video.id)
+                }
                 return
             }
         }
@@ -342,6 +345,9 @@ class MediaPlaybackManager @Inject constructor(
         val item = nowPlayingStateHolder.currentItem.value ?: mediaItemCache[failedId]
         if (item != null) {
             prepareAndPlayItems(item, emptyList())
+            if (item is PlayableItem.Remote) {
+                nowPlayingStateHolder.requestVideoRefresh(item.video.id)
+            }
         } else {
             resumeCurrentItem(ctrl)
         }
