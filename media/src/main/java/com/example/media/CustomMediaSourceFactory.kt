@@ -8,7 +8,6 @@ import androidx.media3.common.MediaItem
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.database.StandaloneDatabaseProvider
 import androidx.media3.datasource.DefaultDataSource
-import androidx.media3.datasource.DefaultHttpDataSource
 import androidx.media3.datasource.cache.CacheDataSource
 import androidx.media3.datasource.cache.LeastRecentlyUsedCacheEvictor
 import androidx.media3.datasource.cache.SimpleCache
@@ -48,7 +47,7 @@ class CustomMediaSourceFactory(
         bandwidthMeter = DefaultBandwidthMeter.Builder(context).build()
 
         cacheFactory = CacheDataSource.Factory()
-            .setUpstreamDataSourceFactory(DefaultHttpDataSource.Factory())
+            .setUpstreamDataSourceFactory(dataSourceFactory)
             .setCache(cache!!)
 
         defaultDashChunkSourceFactory = DefaultDashChunkSource.Factory(cacheFactory!!)
@@ -91,7 +90,7 @@ class CustomMediaSourceFactory(
         if (PendingMediaItemResolver.isPendingUri(mediaItem.localConfiguration?.uri)) {
             Logger.d("CustomMediaSourceFactory: Using pending source for mediaId=${mediaItem.mediaId}")
             return ProgressiveMediaSource.Factory(
-                PendingMediaDataSource.Factory(DefaultHttpDataSource.Factory())
+                PendingMediaDataSource.Factory(dataSourceFactory)
             ).createMediaSource(mediaItem)
         }
 
@@ -104,7 +103,7 @@ class CustomMediaSourceFactory(
         val audioUrl = extras?.getString("audioUrl")
         if (audioUrl.isNullOrBlank()) {
             Logger.d("Using combined stream for ${mediaItem.mediaId}")
-            return ProgressiveMediaSource.Factory(DefaultHttpDataSource.Factory())
+            return ProgressiveMediaSource.Factory(dataSourceFactory)
                 .createMediaSource(mediaItem)
         }
 
